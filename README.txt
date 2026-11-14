@@ -37,3 +37,5 @@ CLERK / STANDALONE PC (no internet)
    Officers are matched on Personal No, so re-importing updates them.
 4. Pick an officer -> make the TD/LTC claim -> PDF -> print.
 5. Export a backup weekly (Settings) to a pen drive kept under unit security rules.
+
+Data credits: railway stations from datameet/railways (CC0); airports from OpenFlights (ODbL).
