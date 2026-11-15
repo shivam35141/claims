@@ -1,4 +1,4 @@
-CLAIM MAKER (made by SM): HOSTING AND INSTALLING
+CLAIMMANAGER (designed by SM): HOSTING AND INSTALLING
 
 A. ONE-TIME HOSTING (done once, by SM)
 1. github.com > repository "claims" (Public) > Add file > Upload files
@@ -11,11 +11,11 @@ B. INSTALLING ON A PHONE (each user)
 Android (Chrome)
  1. Open the link in Chrome. If it opened inside WhatsApp, tap the menu (three dots) > Open in Chrome.
  2. Tap the menu (three dots) > Install app (or Add to Home screen).
- 3. Open Claim Maker from the home screen. It works offline.
+ 3. Open ClaimManager from the home screen. It works offline.
 iPhone (Safari)
  1. Open the link in Safari, not inside WhatsApp or Chrome.
  2. Tap Share (square with an up arrow) > Add to Home Screen > Add.
- 3. Open Claim Maker from the home screen. It works offline.
+ 3. Open ClaimManager from the home screen. It works offline.
  Note: on iPhone, deleting the home-screen icon deletes the app's data. Export a backup first.
 
 C. PRIVACY
