@@ -102,7 +102,7 @@ input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border:2.5p
 .lhero{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px}
 .lhero .applogo{filter:drop-shadow(0 10px 24px rgba(0,0,0,.35));border-radius:18px}
 .appname{font-weight:800;font-size:28px;letter-spacing:-.02em;margin-top:8px}.appname span{color:#ffb27a}
-.sm{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.sm i{width:34px;height:1px;background:rgba(255,255,255,.35)}.sm b{font-size:10px;letter-spacing:.14em;font-weight:700;padding:2px 8px;border:1px solid rgba(255,178,122,.6);color:#ffcfae;border-radius:999px}
+.sm{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.sm i{width:34px;height:1px;background:rgba(255,255,255,.35)}.sm b{font-size:10px;letter-spacing:.08em;font-weight:700;padding:2px 8px;border:1px solid rgba(255,178,122,.6);color:#ffcfae;border-radius:999px}
 .lsub{font-size:13px;opacity:.75}
 .lcard{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:18px 18px 8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .lsub2{font-size:12.5px;opacity:.7;text-transform:none}
@@ -163,6 +163,8 @@ input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border:2.5p
 .pg.on{border-color:var(--pri);opacity:1;color:var(--pri);font-weight:700}
 .fcn{cursor:pointer}.fcn b{color:var(--pri);font-weight:650}
 .trav{background:color-mix(in srgb,var(--acc) 10%,var(--card));padding:8px 10px;border-radius:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span{color:var(--mut)}
+.nag{display:flex;align-items:center;gap:10px;justify-content:space-between}.nag .btn{flex:none}
 /* places */
 .pf{position:relative}.geo{font-style:normal;font-size:11px}
 .sugg{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--card);border-radius:14px;box-shadow:0 12px 30px rgba(10,15,40,.18);border:1px solid var(--line);overflow:hidden;margin-top:4px}
@@ -1972,12 +1974,18 @@ function lockView() {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? '<button class="key' + (k === '⌫' ? ' bk' : '') + '" data-act="pin" data-k="' + k + '" aria-label="' + (k === '⌫' ? 'Delete' : k) + '">' + (k === '⌫' ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>' : k + '<small>' + (sublet[k] || '&nbsp;') + '</small>') + '</button>' : '<span></span>').join('');
   const note = UI.pinStage !== 'unlock' ? '<p class="lnote">Your data is encrypted on this device with this PIN. A forgotten PIN cannot be recovered — keep an encrypted backup (Settings).</p>' : '';
   const sub = { unlock: 'Welcome back', new: 'Secure your claims', confirm: 'One more time', restore: 'Restore backup' }[UI.pinStage] || '';
-  return '<div class="lockwrap"><div class="lock"><div class="lhero">' + appLogo(72) + '<div class="appname">Claim<span>Maker</span></div><div class="sm"><i></i><b>SM</b><i></i></div><div class="lsub">TD · LTC claims for PCDA(O)</div></div>' +
+  return '<div class="lockwrap"><div class="lock"><div class="lhero">' + appLogo(72) + '<div class="appname">Claim<span>Maker</span></div><div class="sm"><i></i><b>designed by SM</b><i></i></div><div class="lsub">TD · LTC claims for PCDA(O)</div></div>' +
     '<div class="lcard"><div class="lsub2">' + sub + '</div><h2>' + title + '</h2>' + dots.replace('class="dots"', 'class="dots' + (UI.shake ? ' shake' : '') + '"') + '<p class="err">' + esc(UI.msg) + '</p><div class="keypad">' + keys + '</div></div>' + note +
     (UI.pinStage === 'unlock' ? '<button class="link" data-act="restoreStart">Restore from backup file</button>' : '') + '<input type="file" id="restoreFile" accept=".json,.cmbak,application/json" hidden><button class="link" data-act="about">About · privacy · install</button></div></div>' + noticeView();
 }
 
 // ---- home
+function backupNag() {
+  const lb = S.settings.lastBackup; const days = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
+  const changed = S.claims.some(c => !lb || c.updated > lb);
+  if (!S.claims.length || !changed || (days != null && days < 14)) return '';
+  return '<div class="banner warn nag"><div><b>' + (lb ? 'Last backup ' + days + ' days ago' : 'No backup yet') + '</b><br>Your claims live only on this phone. Keep a backup file in your email or Drive.</div>' + btn('Back up now', 'exportBak', {}, 'sm primary') + '</div>';
+}
 function homeView() {
   const p = S.profile;
   const incomplete = !p.pno || !p.name || !p.cdaAc || !p.unit;
@@ -1987,7 +1995,7 @@ function homeView() {
   }).join('') || '<p class="empty">No claims yet.</p>';
   const ob = S.settings.multi ? '<div class="obar" data-act="go" data-v="officers"><div><small>Officer</small><b>' + esc(CM.fullId(p) || '(new officer)') + '</b></div><span class="btn sm">Change ›</span></div>' : '';
   return ob + (incomplete ? '<div class="banner warn">Complete your profile first — it fills every claim. ' + btn('Open profile', 'go', { v: 'profile' }, 'sm') + '</div>' : '') +
-    '<div class="hero"><small>' + (S.settings.multi ? 'New claim for this officer' : 'Hello' + (p.rank ? ', ' + esc(p.rank) : '')) + '</small><b>' + esc(S.settings.multi ? (CM.fullId(p) || 'Select officer') : 'What are you claiming today?') + '</b><div class="grid2">' + btn('✈️ TD claim', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC claim', 'newClaim', { t: 'LTC' }) + '</div></div>' +
+    backupNag() + '<div class="hero"><small>' + (S.settings.multi ? 'New claim for this officer' : 'Hello' + (p.rank ? ', ' + esc(p.rank) : '')) + '</small><b>' + esc(S.settings.multi ? (CM.fullId(p) || 'Select officer') : 'What are you claiming today?') + '</b><div class="grid2">' + btn('✈️ TD claim', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC claim', 'newClaim', { t: 'LTC' }) + '</div></div>' +
     card(S.settings.multi ? 'Claims of this officer' : 'My claims', list) +
     '<div class="grid2">' + btn('👤 Profile', 'go', { v: 'profile' }) + btn('⚙️ Settings & backup', 'go', { v: 'settings' }) + '</div>' +
     '<p class="foot">Data stays on this device, encrypted. Nothing is sent anywhere.</p><p class="credit">Claim Maker · designed by SM</p>';
@@ -2101,6 +2109,8 @@ function settingsView() {
         row(fld('Station', r, 'unitDefaults.station'), fld('Letter ref prefix (use {PNO})', r, 'unitDefaults.refPrefix', { ph: 'Unit file ref — {PNO} inserts each officer\'s no' })) +
         row(fld('Signing offr', r, 'unitDefaults.signName'), fld('Rank', r, 'unitDefaults.signRank')) + row(fld('Appointment', r, 'unitDefaults.signAppt'), fld('"for" line', r, 'unitDefaults.signFor')) +
         btn('Apply unit details to all officers', 'applyUnit', {}, 'sm') : '')) +
+    card('Storage on this device', (UI.sinfo ? '<div class="kv"><span>Space used by Claim Maker</span><b>' + (UI.sinfo.used != null ? (UI.sinfo.used / 1048576).toFixed(1) + ' MB' : '—') + '</b></div><div class="kv"><span>Space available</span><b>' + (UI.sinfo.quota != null ? (UI.sinfo.quota > 1073741824 ? (UI.sinfo.quota / 1073741824).toFixed(1) + ' GB' : Math.round(UI.sinfo.quota / 1048576) + ' MB') : '—') + '</b></div><div class="kv"><span>Protected from automatic clearing</span><b>' + (UI.sinfo.per === true ? 'Yes' : UI.sinfo.per === false ? 'Not confirmed by browser' : '—') + '</b></div>' : '<p class="small">Checking…</p>') +
+      '<div class="kv"><span>Last backup</span><b>' + (S.settings.lastBackup ? CM.fD(S.settings.lastBackup.slice(0, 10), true) : 'Never') + '</b></div>') +
     card('About', '<p class="small">Data stays on this device. No server or database. Made by SM for coursemates.</p>' + btn('About · privacy · install', 'about', {}, 'sm')) +
     card('Security', fld('Auto-lock after (minutes idle)', r, 'autoLockMin', { type: 'number' }) + btn('Change PIN', 'changePin')) +
     card('Backup', '<p class="small">The backup file is encrypted with your PIN. Keep it in your own Drive/email — without the PIN it is unreadable.</p>' +
@@ -2378,7 +2388,9 @@ async function pinKey(k) {
 }
 function lockNow() { KEY = null; S = null; UI.view = 'lock'; UI.pinStage = 'unlock'; UI.pinBuf = ''; UI.msg = ''; render(); }
 let idleT = null;
-function armIdle() { clearTimeout(idleT); if (!S) return; const m = Math.max(1, CM.num(S.settings.autoLockMin) || 5); idleT = setTimeout(lockNow, m * 60000); }
+function askPersist() { try { if (navigator.storage && navigator.storage.persist && !UI._persAsked) { UI._persAsked = true; navigator.storage.persist().then(v => { UI.persisted = v; }).catch(() => { }); } } catch (e) { } }
+async function storageInfo() { try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; const per = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; UI.sinfo = { used: est ? est.usage : null, quota: est ? est.quota : null, per }; } catch (e) { UI.sinfo = { used: null, quota: null, per: null }; } }
+function armIdle() { askPersist(); clearTimeout(idleT); if (!S) return; const m = Math.max(1, CM.num(S.settings.autoLockMin) || 5); idleT = setTimeout(lockNow, m * 60000); }
 ['click', 'input', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (KEY) armIdle(); }, { passive: true }));
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (KEY && S && Date.now() - hiddenAt > (CM.num(S.settings.autoLockMin) || 5) * 60000) lockNow(); });
@@ -2441,7 +2453,7 @@ document.addEventListener('click', async e => {
     case 'noticeClose': UI.notice = false; UI.showInstall = false; break;
     case 'showInstall': UI.showInstall = true; break;
     case 'lock': return lockNow();
-    case 'go': UI.view = d.v; UI.tab = 0; break;
+    case 'go': UI.view = d.v; UI.tab = 0; if (d.v === 'settings') { UI.sinfo = null; storageInfo().then(() => { if (UI.view === 'settings') render(); }); } break;
     case 'goProf': UI.view = 'profile'; UI.profTab = +d.i; break;
     case 'ptab': UI.profTab = +d.i; break;
     case 'tab': UI.tab = +d.i; break;
@@ -2488,7 +2500,7 @@ document.addEventListener('click', async e => {
     case 'dupClaim': { const n = JSON.parse(JSON.stringify(c)); n.id = CM.uid(); n.status = 'Draft'; n.created = n.updated = new Date().toISOString(); n.docs = {}; n.fmeta = {}; n.legs.forEach(l => { l.depDT = l.arrDT = l.bookedOn = ''; l.pnr = l.ticketNo = ''; }); (n.stays || []).forEach(s => { s.checkIn = s.checkOut = s.billNo = s.billDate = ''; }); S.claims.push(n); UI.claimId = n.id; UI.tab = 0; save(); alert('Duplicated — dates, PNRs and bill numbers cleared.'); break; }
     case 'delClaim': if (confirm('Delete this claim permanently?')) { dropFiles(claimFileIds(c)); S.claims = S.claims.filter(x => x.id !== c.id); UI.view = 'home'; save(); } break;
     case 'restoreStart': { const f = document.getElementById('restoreFile'); if (f) f.click(); return; }
-    case 'exportBak': { clearTimeout(saveTimer); const raw = await encryptState(); sSet(raw); const v = JSON.parse(raw); const all = await idbAll(); v.files = {}; Object.entries(all).forEach(([id, r]) => { v.files[id] = { iv: b64big(r.iv), ct: b64big(r.ct) }; }); const blob = new Blob([JSON.stringify(v)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const an = document.createElement('a'); an.href = u; an.download = 'claim-maker-backup-' + CM.dayKey(new Date()) + '.json'; document.body.appendChild(an); an.click(); an.remove(); return; }
+    case 'exportBak': { S.settings.lastBackup = new Date().toISOString(); clearTimeout(saveTimer); const raw = await encryptState(); sSet(raw); const v = JSON.parse(raw); const all = await idbAll(); v.files = {}; Object.entries(all).forEach(([id, r]) => { v.files[id] = { iv: b64big(r.iv), ct: b64big(r.ct) }; }); const blob = new Blob([JSON.stringify(v)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const an = document.createElement('a'); an.href = u; an.download = 'claim-maker-backup-' + CM.dayKey(new Date()) + '.json'; document.body.appendChild(an); an.click(); an.remove(); return; }
     case 'changePin': UI.pendingState = S; UI.oldKey = KEY; KEY = null; S = null; UI.view = 'lock'; UI.pinStage = 'new'; UI.msg = 'Choose a new PIN'; break;
     case 'wipe': if (confirm('Erase ALL claims and profile from this phone? Export a backup first if you need it.') && confirm('Really erase everything?')) { sDel(); idbClear().catch(() => { }); KEY = null; S = null; UI.view = 'lock'; UI.pinStage = 'new'; } break;
     default: return;
