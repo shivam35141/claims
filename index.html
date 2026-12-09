@@ -194,6 +194,22 @@ body.desk .toast{left:auto;right:28px;bottom:96px;max-width:420px}
 body.desk .banner.err{left:318px;right:28px}
 body.desk .stepnav{max-width:none}
 @media (max-width:900px){.dwrap{grid-template-columns:1fr}aside.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}body.desk .live{left:10px;right:10px}}
+.rset{border:1px solid var(--line);border-radius:14px;margin:0 0 8px;overflow:hidden}
+.rhead{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:var(--fill);color:var(--ink);font:inherit;text-align:left;padding:10px 12px;cursor:pointer}
+.rhead small{display:block;color:var(--mut);font-size:12px}.rbody{padding:12px}
+.t.adv td small{display:block;color:var(--mut);font-size:11.5px}.t.adv td,.t.adv th{vertical-align:middle}.t .num{text-align:right;white-space:nowrap}
+.ainp{min-height:38px;padding:6px 8px;text-align:right;width:110px;font-size:15px}
+.hero .grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chip.objection{background:#fde3e3;color:#a32020}.chip.part-passed{background:#e6ecff;color:#2238a8}
+.due{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-top:4px;text-align:right}.due.w{color:var(--warn)}.due.e{color:var(--err)}
+.attn h3 .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--err);color:#fff;font-size:12px;margin-left:6px;padding:0 6px}
+.att{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--fill);color:var(--ink);font:inherit;padding:10px 12px;border-radius:12px;margin:0 0 6px;cursor:pointer}
+.att i{flex:0 0 8px;height:8px;border-radius:4px;margin-top:7px;background:var(--pri)}.att.w i{background:var(--warn)}.att.e i{background:var(--err)}
+.att b{display:block;font-size:14px}.att small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:2px}
+.banner.hard{background:#fde3e3;color:#7a1712}
+.xcode{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;border-radius:16px;padding:14px;text-align:center;margin:4px 0 10px}
+.xcode small{opacity:.8;font-size:12px}.xcode b{display:block;font-size:34px;letter-spacing:4px;font-variant-numeric:tabular-nums;margin:2px 0}.xcode p{margin:0;font-size:12.5px;opacity:.9}
+.lcard.gate{text-align:left}.lcard.gate h2{text-align:center}.lcard.gate p{font-size:14px;color:rgba(255,255,255,.88);line-height:1.45}.lcard.gate .inst{background:#fff;color:#141a2e;margin-bottom:12px}.lcard.gate .inst small{color:#6b7389}
 /* places */
 .pf{position:relative}.geo{font-style:normal;font-size:11px}
 .sugg{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--card);border-radius:14px;box-shadow:0 12px 30px rgba(10,15,40,.18);border:1px solid var(--line);overflow:hidden;margin-top:4px}
@@ -681,18 +697,35 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 (function (root) {
 'use strict';
 
-// ---------------------------------------------------------------- RATES
-// 7th CPC rates enhanced by 25% on DA reaching 50% (w.e.f. 01 Jan 2024).
-const RATES_DEFAULT = {
-  effective: '01 Jan 2024',
-  authority: 'GoI, MoD letter No. 12630/Mov C/242/D(Mov)/2017 dt 15 Sep 2017 read with DoE OM No. 19030/1/2017-E.IV dt 13 Jul 2017 (rates enhanced by 25% on DA reaching 50% w.e.f. 01 Jan 2024)',
-  hi:  { hotel: 9375, food: 1500, taxiCap: null, taxiText: 'AC taxi as per actual (vouchers)' },
-  mid: { hotel: 5625, food: 1250, taxiCap: null, taxiText: 'AC taxi up to 50 km/day (vouchers)' },
-  lo:  { hotel: 2813, food: 1125, taxiCap: 423,  taxiText: 'Non-AC taxi up to Rs 423/day' },
-  rmaPerKm: 20,          // PCDA(O) Wing Circular No 10 dt 03 Sep 2024 — state-wise; edit per Stn HQ order
-  rationPerDay: 0,       // ration money per day — enter current rate
-  taxiKmCapMid: 50
-};
+// ---------------------------------------------------------------- RATES (dated)
+// Each set applies from its 'from' date until the next set starts. The claim's journey/move date picks the set.
+const AUTH_7CPC = 'GoI, MoD letter No. 12630/Mov C/242/D(Mov)/2017 dt 15 Sep 2017 read with DoE OM No. 19030/1/2017-E.IV dt 13 Jul 2017';
+const RATE_SETS_DEFAULT = [
+  { from: '2017-07-01', label: '7th CPC rates', authority: AUTH_7CPC,
+    hi:  { hotel: 7500, food: 1200, taxiCap: null, taxiText: 'AC taxi as per actual (vouchers)' },
+    mid: { hotel: 4500, food: 1000, taxiCap: null, taxiText: 'AC taxi up to 50 km/day (vouchers)' },
+    lo:  { hotel: 2250, food: 900,  taxiCap: 338,  taxiText: 'Non-AC taxi up to Rs 338/day' },
+    rmaPerKm: 24, rationPerDay: 0, peRoadPerKm: 50, taxiKmCapMid: 50 },
+  { from: '2024-01-01', label: '7th CPC rates +25% (DA 50%)', authority: AUTH_7CPC + '; rates enhanced by 25% on DA reaching 50% w.e.f. 01 Jan 2024',
+    hi:  { hotel: 9375, food: 1500, taxiCap: null, taxiText: 'AC taxi as per actual (vouchers)' },
+    mid: { hotel: 5625, food: 1250, taxiCap: null, taxiText: 'AC taxi up to 50 km/day (vouchers)' },
+    lo:  { hotel: 2813, food: 1125, taxiCap: 423,  taxiText: 'Non-AC taxi up to Rs 423/day' },
+    rmaPerKm: 30, rationPerDay: 0, peRoadPerKm: 63, taxiKmCapMid: 50 }
+];
+const RATES_DEFAULT = RATE_SETS_DEFAULT[RATE_SETS_DEFAULT.length - 1];
+function claimRefDate(claim) {
+  if (claim.type === 'PD' && claim.pd && claim.pd.sosDate) return claim.pd.sosDate;
+  const ds = (claim.legs || []).map(l => l.depDT).filter(Boolean).sort();
+  return ds.length ? ds[0].slice(0, 10) : null;
+}
+function ratesFor(sets, claim) {
+  sets = (sets && sets.length ? sets : RATE_SETS_DEFAULT).slice().sort((a, b) => String(a.from).localeCompare(String(b.from)));
+  const d = (claim && claimRefDate(claim)) || dayKeyNow();
+  let pick = sets[0];
+  sets.forEach(x => { if (String(x.from) <= d) pick = x; });
+  return Object.assign({}, pick, { _date: d, _pre: d < String(sets[0].from) });
+}
+function dayKeyNow() { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
 
 const RANKS = [
   ['Lt', '10'], ['Capt', '10B'], ['Maj', '11'], ['Lt Col', '12A'], ['Col', '13'],
@@ -772,6 +805,7 @@ const AGENTS = ['DTS', 'Balmer Lawrie', 'Ashok Travels', 'IRCTC', 'Airline websi
 const AUTH_AGENTS = ['DTS', 'Balmer Lawrie', 'Ashok Travels', 'IRCTC'];
 
 // ---------------------------------------------------------------- MODELS
+function claimMembers(claim) { return claim.ltc ? claim.ltc.members : claim.pd ? claim.pd.members : []; }
 function newProfile() {
   return {
     pno: '', rank: 'Lt Col', name: '', dob: '', payLevel: '12A', basicPay: '', cdaAc: '', unit: '',
@@ -864,6 +898,8 @@ function legCalc(l, claim, rates, level) {
   const km = num(l.km);
   let adm = fare, note = '';
   if (l.mode === 'Govt Transport' || l.mode === 'Own Arrangement') { adm = 0; }
+  else if (claim.type === 'PD' && l.mode === 'Taxi/Auto') { adm = 0; note = 'Residence to/from station: subsumed in CTG'; }
+  else if (claim.type === 'PD' && l.mode === 'Own Vehicle') { adm = 0; note = claim.car && claim.car.mode === 'own' ? 'Covered under conveyance of own vehicle' : 'Not admissible without vehicle claim'; }
   else if (l.mode === 'Own Vehicle' || l.mode === 'Taxi/Auto') {
     const rate = num(l.rmaRate) || rates.rmaPerKm;
     const rma = r2(km * rate);
@@ -911,7 +947,7 @@ function ltcCalc(claim, profile, rates) {
   const net = r2(rounded - dts - adv);
   return { legs, gross, incurred, rounded, roundOff: r2(rounded - gross), dts, adv, net };
 }
-function calc(claim, profile, rates) { return claim.type === 'TD' ? tdCalc(claim, profile, rates) : ltcCalc(claim, profile, rates); }
+function calc(claim, profile, rates) { return claim.type === 'TD' ? tdCalc(claim, profile, rates) : claim.type === 'PD' ? pdCalc(claim, profile, rates) : ltcCalc(claim, profile, rates); }
 
 // ---------------------------------------------------------------- CHECKS
 function journeyEnd(claim) { const ts = claim.legs.map(l => pd(l.arrDT)).filter(Boolean); return ts.length ? ts.sort((a, b) => b - a)[0] : null; }
@@ -1098,7 +1134,7 @@ function dupCheck(claim, history, out) {
     if (hs && he && s <= he && e >= hs) out.push(E('Overlaps with an already-generated ' + h.type + ' claim (' + fD(dayKey(hs), true) + ' – ' + fD(dayKey(he), true) + '). Claims must not be preferred twice.'));
   });
 }
-function checks(claim, profile, rates, history, today) { return claim.type === 'TD' ? tdChecks(claim, profile, rates, history || [], today) : ltcChecks(claim, profile, rates, history || [], today); }
+function checks(claim, profile, rates, history, today) { const pre = rates && rates._pre ? [E('Journey/move date ' + rates._date + ' is before 01 Jul 2017 — 7th CPC rates do not apply, and such a claim is time-barred.')] : []; return pre.concat(claim.type === 'PD' ? pdChecks(claim, profile, rates, history || [], today) : claim.type === 'TD' ? tdChecks(claim, profile, rates, history || [], today) : ltcChecks(claim, profile, rates, history || [], today)); }
 
 // ---------------------------------------------------------------- ENCLOSURES
 // kind: 'gen' = generated by app; 'attach' = placeholder page for physical document
@@ -1140,6 +1176,8 @@ function enclosures(claim, profile, rates) {
     if (m.waiverRef) add('attach', 'CFA sanction waiving time bar (Rule 188 FR Part I) — in original', 'Ref: ' + m.waiverRef, true);
     if (claim.advance && num(claim.advance.amount) > 0) add('attach', 'Copy of advance requisition / receipt', 'Advance Rs ' + money(num(claim.advance.amount)) + (claim.advance.date ? ' dt ' + fD(claim.advance.date, true) : ''), false);
     if (!m.militaryStn) add('gen', 'Certificate — no Station HQ at non-military station', '');
+  } else if (claim.type === 'PD') {
+    pdEnclosures(claim, add);
   } else {
     const L = claim.ltc;
     claim.legs.forEach(l => {
@@ -1169,7 +1207,8 @@ function enclosures(claim, profile, rates) {
 }
 
 // ---------------------------------------------------------------- PDF
-const CREDIT = 'ClaimManager — designed by SM';
+const APP_VER = 'v5';
+const CREDIT = 'ClaimManager ' + APP_VER + ' — designed by SM';
 function imgFmt(d) { return /^data:image\/png/.test(d) ? 'PNG' : 'JPEG'; }
 function buildPDF(jsPDFCtor, claim, profile, rates, opts) {
   opts = opts || {};
@@ -1178,7 +1217,7 @@ function buildPDF(jsPDFCtor, claim, profile, rates, opts) {
   const encl = enclosures(claim, profile, rates);
   const ctx = { doc, claim, profile, rates, c, encl, opts };
   coveringLetter(ctx);
-  if (claim.type === 'TD') { tdForm(ctx); tdCerts(ctx); } else { ltcForm(ctx); }
+  if (claim.type === 'TD') { tdForm(ctx); tdCerts(ctx); } else if (claim.type === 'PD') { pdForm(ctx); } else { ltcForm(ctx); }
   enclosurePages(ctx);
   if (opts.checklist !== false) pcdaChecklist(ctx);
   // footer page numbers
@@ -1195,6 +1234,8 @@ function buildPDF(jsPDFCtor, claim, profile, rates, opts) {
 }
 function claimTitle(claim) {
   if (claim.type === 'TD') return 'TD Claim';
+  if (claim.type === 'PD') return 'Permanent Duty Claim';
+  if (claim.type === 'ADV') return 'Advance Requisition';
   return 'LTC ' + ruleText(claim.ltc.rule) + ' Claim';
 }
 function ruleText(r) {
@@ -1211,9 +1252,9 @@ function underlineText(doc, s, x, y, align) {
 function ensureSpace(doc, y, need, orient) { const h = doc.internal.pageSize.getHeight(); if (y + need > h - 12) { doc.addPage('a4', orient || 'p'); return 18; } return y; }
 
 function familyPhrase(claim, profile) {
-  if (claim.type !== 'LTC') return '';
+  if (claim.type === 'TD') return '';
   const fam = profile.family || [];
-  const ms = claim.ltc.members.filter(id => id !== 'self').map(id => fam.find(f => f.id === id)).filter(Boolean);
+  const ms = claimMembers(claim).filter(id => id !== 'self').map(id => fam.find(f => f.id === id)).filter(Boolean);
   if (!ms.length) return '';
   const sp = ms.filter(f => /wife|husband|spouse/i.test(f.rel));
   const ch = ms.filter(f => /son|daughter|child/i.test(f.rel));
@@ -1242,13 +1283,14 @@ function coveringLetter(ctx) {
   ['Office of the PCDA (O)', 'Golibar Maidan', 'Pune 411001'].forEach(s => { txt(doc, s, L, y); y += 5; });
   y += 6;
   doc.setFont('helvetica', 'bold');
-  const subj = (claim.type === 'TD' ? 'TD CLAIM' : 'LTC ' + ruleText(claim.ltc.rule).toUpperCase() + ' CLAIM') + ' IN R/O ' + fullId(profile).toUpperCase() + ' : FWD OF';
+  const subj = (claim.type === 'TD' ? 'TD CLAIM' : claim.type === 'PD' ? 'PERMT DUTY MOV CLAIM' : 'LTC ' + ruleText(claim.ltc.rule).toUpperCase() + ' CLAIM') + ' IN R/O ' + fullId(profile).toUpperCase() + ' : FWD OF';
   const sl = doc.splitTextToSize(subj, 160);
   sl.forEach(s => { underlineText(doc, s, W / 2, y, 'center'); y += 6; });
   doc.setFont('helvetica', 'normal'); y += 4;
   const amt = Math.abs(c.net);
   const what = claim.type === 'TD'
     ? 'TD claim for move to ' + (claim.move.tdStn || '—') + ' on ' + (claim.move.duty || 'temporary duty')
+    : claim.type === 'PD' ? 'Claim for move on permanent posting from ' + (claim.pd.fromStn || '—') + ' to ' + (claim.pd.toStn || '—')
     : 'LTC claim under Rule ' + ruleText(claim.ltc.rule) + ' TR';
   const p1 = what + (c.net >= 0 ? ' for an amount of Rs ' + money(amt) + '/- (Rupees ' + words(amt) + ' Only)' : ' showing an amount of Rs ' + money(amt) + '/- (Rupees ' + words(amt) + ' Only) recoverable') +
     ' in r/o ' + rankName(profile) + familyPhrase(claim, profile) + ' of this unit is fwd alongwith the following supporting documents:-';
@@ -1294,6 +1336,7 @@ function tdForm(ctx) {
     ['Orders for move/temp duty', m.authority],
     ['Nature of duty', m.duty + (m.tdStn ? ' at ' + m.tdStn : '')],
     ['Authority', m.rules],
+    ['Rates applied', rates.label + ' (in force on ' + fD(rates._date, true) + ')'],
     ['Journey commenced', profile.dutyStn + ' (Duty Stn)']
   ], 12, 30, 44, 150);
   infoRows(doc, [
@@ -1535,7 +1578,17 @@ function pcdaChecklist(ctx) {
   const yn = v => v === null ? 'N/A' : v ? 'Yes' : 'No';
   let title, rows;
   const e = journeyEnd(claim); const age = e ? daysBetween(e, new Date()) : 0;
-  if (claim.type === 'TD') {
+  if (claim.type === 'PD') {
+    const P = claim.pd, B = claim.baggage, V = claim.car;
+    title = 'CHECK LIST – PERMANENT DUTY CLAIM';
+    rows = [['Claim duly ink-signed & countersigned attached?', 'To tick after signing'], ['Posting Order attached?', yn(!!P.postingOrder)], ['Air Ticket attached?', air ? 'Yes' : 'N/A'],
+      ['Boarding Pass (or a certificate from airlines on their letter head in case of loss) attached?', air ? (claim.legs.every(l => l.mode !== 'Air' || l.bp) ? 'Yes' : 'Airline certificate') : 'N/A'],
+      ['Transporters’ bill (invoice & cash receipt) for baggage transportation attached?', B.mode !== 'none' && num(B.bill) > 0 ? 'Yes' : 'N/A'],
+      ['Transporters’ bill (invoice & cash receipt) for car conveyance when transported by truck attached?', V.mode === 'truck' ? 'Yes' : 'N/A'],
+      ['Sanction under TR 40 Note 2 (for claiming RMA) attached?', 'N/A'], ['Sanction under TR 47 (iii) (for claiming cost of railway warrant) attached?', 'N/A'],
+      ['Claim submitted within 60 days of completion of journey (or time-bar sanction attached)?', age <= 60 ? 'Yes' : P.waiverRef ? 'Time-bar sanction attached' : 'No'],
+      ['Lost voucher certificate as per Rule 43 FR II in case of loss of original documents attached?', claim.lostDocs ? 'Yes' : 'N/A']];
+  } else if (claim.type === 'TD') {
     const m = claim.move; const ov = claim.legs.some(l => l.mode === 'Own Vehicle');
     title = 'CHECK LIST – TEMPORARY DUTY CLAIM';
     rows = [['Claim duly ink-signed & countersigned attached?', 'To tick after signing'], ['Move Sanction is attached for same dates', yn(!!m.authority)], ['Detention Certificate is attached for same dates', yn(!!m.detention)],
@@ -1605,6 +1658,321 @@ function enclosurePages(ctx) {
     doc.setLineDashPattern([], 0); doc.setDrawColor(0); doc.setTextColor(140); doc.setFontSize(13);
     txt(doc, 'Paste / staple here', 105, top + (270 - top) / 2, { align: 'center' }); doc.setTextColor(0);
   });
+}
+
+// ---------------------------------------------------------------- PERMANENT DUTY (posting)
+function newPD(p) {
+  return {
+    id: uid(), type: 'PD', created: new Date().toISOString(), updated: new Date().toISOString(), status: 'Draft',
+    letterDate: dayKey(new Date()), refSuffix: '',
+    pd: { postingOrder: '', moveOrder: '', partIIout: '', partIIin: '', fromStn: p ? (p.dutyStn || '') : '', toStn: '', postingType: 'peace',
+      sosDate: '', distanceCase: 'full', residenceChanged: true, ownRequest: false, spouseCase: 'na', basicAtMove: p ? (p.basicPay || '') : '',
+      members: ['self'], quarterVacated: true, sprPartII: '', accnAllotment: '', lienSanction: '', waiverRef: '', relaxRef: '', addlFareNac: '' },
+    baggage: { mode: 'road', weight: '', km: '', bill: '', transporter: '', billNo: '', billDate: '', truckNo: '', deliveredOn: '' },
+    car: { mode: 'none', veh: 'Car', regNo: '', weightKg: '', km: '', bill: '', transporter: '', billNo: '', billDate: '', truckNo: '', deliveredOn: '', rmaRate: '', ownedBeforeMove: true, rcInOwnName: true },
+    legs: [Object.assign(newLeg('Onward'), { members: ['self'] })],
+    advance: { amount: '', date: '', src: 'PCDA(O) Pune' }
+  };
+}
+const PD_ENT_KG = 6000;
+function ctgFactor(P) {
+  if (P.ownRequest) return { pct: 0, why: 'Transfer at own request — CTG not admissible' };
+  let pct = P.distanceCase === 'island' ? 100 : P.distanceCase === 'near' ? (P.residenceChanged ? 100 / 3 : 0) : 80;
+  let why = P.distanceCase === 'island' ? '100% of basic pay (to/from A&N / Lakshadweep)' : P.distanceCase === 'near' ? (P.residenceChanged ? '1/3rd of basic pay (same station / within 20 km, change of residence)' : 'Same station / within 20 km without change of residence — no CTG') : '80% of last month’s basic pay';
+  if (P.spouseCase === 'within60') { pct = 0; why += '; spouse transferred to same place within 60 days — not admissible to spouse transferred later'; }
+  else if (P.spouseCase === '60to180') { pct = pct / 2; why += '; 50% (spouse transferred to same place 60 days–6 months earlier)'; }
+  return { pct, why };
+}
+function pdCalc(claim, profile, rates) {
+  const P = claim.pd, B = claim.baggage, V = claim.car;
+  const legs = claim.legs.map(l => Object.assign({ leg: l }, legCalc(l, claim, rates, profile.payLevel)));
+  const basic = num(P.basicAtMove) || num(profile.basicPay);
+  const cf = ctgFactor(P);
+  const ctg = r2(basic * cf.pct / 100);
+  const rate = num(rates.peRoadPerKm) || 63;
+  let bag = { cap: 0, adm: 0, basis: '' };
+  if (B.mode === 'road') { const cap = r2(rate * num(B.km)); bag = { cap, adm: r2(num(B.bill) > 0 ? Math.min(num(B.bill), cap) : 0), basis: 'Rs ' + money(rate) + '/km x ' + num(B.km) + ' km = Rs ' + money(cap) + ' (or actual, whichever less)' }; }
+  else if (B.mode === 'rail') bag = { cap: num(B.bill), adm: r2(num(B.bill)), basis: 'Actual freight by goods train (up to ' + PD_ENT_KG + ' kg)' };
+  let car = { cap: 0, adm: 0, basis: '' };
+  if (V.mode === 'truck') { const cap = r2(num(V.weightKg) * rate * num(V.km) / PD_ENT_KG); car = { cap, adm: r2(num(V.bill) > 0 ? Math.min(num(V.bill), cap) : 0), basis: '(' + num(V.weightKg) + ' kg x Rs ' + money(rate) + ' x ' + num(V.km) + ' km) / ' + PD_ENT_KG + ' = Rs ' + money(cap) }; }
+  else if (V.mode === 'own') { const rr = num(V.rmaRate) || num(rates.rmaPerKm); const cap = r2(rr * num(V.km)); car = { cap, adm: r2(num(V.bill) > 0 ? Math.min(num(V.bill), cap) : cap), basis: num(V.km) + ' km x Rs ' + money(rr) + '/km (taxi rate notified at starting station)' }; }
+  else if (V.mode === 'rail') car = { cap: num(V.bill), adm: r2(num(V.bill)), basis: 'Actual freight (passenger/parcel train)' };
+  const fares = r2(legs.reduce((s, x) => s + x.adm, 0));
+  const incurred = r2(legs.reduce((s, x) => s + x.fare, 0) + num(B.bill) + num(V.bill) + ctg);
+  const gross = r2(fares + ctg + bag.adm + car.adm);
+  const rounded = Math.round(gross);
+  const dts = r2(claim.legs.filter(l => l.dts).reduce((s, l) => s + num(l.fare), 0));
+  const adv = r2(num(claim.advance.amount));
+  return { legs, fares, basic, ctg, ctgPct: cf.pct, ctgWhy: cf.why, bag, car, rate, incurred, gross, rounded, roundOff: r2(rounded - gross), dts, adv, net: r2(rounded - dts - adv) };
+}
+function pdChecks(claim, profile, rates, history, today) {
+  today = today || new Date();
+  const out = []; const P = claim.pd, B = claim.baggage, V = claim.car; const c = pdCalc(claim, profile, rates);
+  profileChecks(profile, out);
+  if (!P.postingOrder) out.push(E('Posting order (IHQ of MoD (Army) letter no & date) is required — attested copy to be attached. An intranet posting list is not accepted.'));
+  if (!P.partIIout) out.push(W('Part II order notifying POSOUT / SOS should be quoted and attached.'));
+  if (!P.fromStn || !P.toStn) out.push(E('Old and new duty stations are required.'));
+  if (!P.sosDate) out.push(E('Date of move (SOS from old unit) is required — CTG and rates are taken from this date.'));
+  if (!c.basic) out.push(E('Basic pay at the time of move is required for CTG.'));
+  if (P.distanceCase === 'near' && !P.residenceChanged) out.push(I('No CTG or TA for a move within the same station / within 20 km without change of residence.'));
+  if (P.ownRequest) out.push(W('Transfer at own request: CTG is not admissible.'));
+  const sos = pd(P.sosDate);
+  // journeys
+  if (claim.legs.length) commonLegChecks(claim, profile, out, today);
+  const fam = id => id === 'self' ? { name: 'Self', rel: 'Self' } : (profile.family || []).find(f => f.id === id);
+  P.members.forEach(id => { if (id !== 'self' && !fam(id)) out.push(E('A selected family member no longer exists in the profile.')); });
+  P.members.filter(id => id !== 'self').forEach(id => { const f = fam(id); if (f && /father|mother/i.test(f.rel || '') && num(f.income) > 9000) out.push(E(f.name + ': income above Rs 9,000 p.m. — not a dependant.')); });
+  const byMember = id => claim.legs.filter(l => l.dir === 'Onward' && (l.members || []).includes(id)).map(l => pd(l.depDT)).filter(Boolean);
+  const selfD = byMember('self'); const famD = P.members.filter(id => id !== 'self').map(byMember).flat();
+  if (selfD.length && famD.length && Math.abs(daysBetween(selfD[0], famD.sort((a, b) => a - b)[0])) > 2) out.push(W('Self and family moved on different dates — PCDA(O) asks for separate claims for self and family in such cases (checklist item 7).'));
+  claim.legs.forEach((l, i) => { if (l.dir !== 'Onward' && !P.addlFareNac) out.push(E('Leg ' + (i + 1) + ': additional fare is admissible only when Govt accommodation was not available at the new station — quote the Stn HQ NAC / allotment letter.')); });
+  if (claim.legs.some(l => /home|hometown/i.test((l.from || '') + (l.to || '')))) out.push(I('Entitlement is old duty station → new duty station only. Travel via home town is limited to the direct-route fare (prefer LTC for the rest).'));
+  // time limits
+  const done = []; claim.legs.forEach(l => { const a = pd(l.arrDT); if (a) done.push(a); });
+  if (done.length) { const last = done.sort((a, b) => b - a)[0]; const age = daysBetween(last, today); if (age > 60 && !P.waiverRef) out.push(E('Time-barred: ' + age + ' days since completion of journey (limit 60 days). Attach time-bar sanction (FR Pt I Rule 188) and quote it.')); else if (age > 45 && age <= 60) out.push(W((60 - age) + ' day(s) left to submit (60 days from completion of journey).')); }
+  [['Baggage', B], ['Vehicle', V]].forEach(([n, x]) => { if (x.mode && x.mode !== 'none' && x.deliveredOn) { const age = daysBetween(pd(x.deliveredOn), today); if (age > 60 && !P.waiverRef) out.push(E(n + ': more than 60 days since delivery at new station — time-barred without sanction.')); else if (age > 45 && age <= 60) out.push(W(n + ': ' + (60 - age) + ' day(s) left (60 days from delivery).')); } });
+  [['Baggage', B], ['Vehicle', V]].forEach(([n, x]) => { const d = pd(x.billDate) || pd(x.deliveredOn); if (x.mode && x.mode !== 'none' && sos && d && daysBetween(sos, d) > 183 && !P.lienSanction) out.push(E(n + ' moved more than six months after the officer’s move — beyond lien period; attach sanction extending it (Rule 16(ii) TR).')); });
+  // baggage
+  if (B.mode !== 'none') {
+    if (num(B.weight) > PD_ENT_KG) out.push(E('Baggage weight ' + num(B.weight) + ' kg exceeds entitlement of ' + PD_ENT_KG + ' kg — excess not admissible.'));
+    if (!num(B.weight)) out.push(E('Baggage: weight must be shown on the transporter’s tax invoice / consignment note — enter it.'));
+    if (!num(B.bill)) out.push(E('Baggage: transporter’s bill amount is required (original invoice and cash receipt).'));
+    if (B.mode === 'road' && !num(B.km)) out.push(E('Baggage by road: distance (km) is required.'));
+    if (!B.billNo) out.push(W('Baggage: quote the consignment note / bill number.'));
+    if (B.mode === 'road' && c.bag.adm < num(B.bill)) out.push(I('Baggage: bill Rs ' + money(num(B.bill)) + ' restricted to Rs ' + money(c.bag.adm) + ' (' + c.bag.basis + ').'));
+    if (P.postingType === 'toField' && !P.sprPartII) out.push(E('Field posting: baggage goes to SPR / home — quote the Part II order declaring SPR (must be declared within two months).'));
+    if (P.postingType === 'toField') out.push(I('Moving single to a field unit: only 100 kg on warrant with the officer; balance to SPR / home within the 6,000 kg entitlement.'));
+  }
+  // vehicle
+  if (V.mode !== 'none') {
+    if (!V.regNo) out.push(E('Vehicle: registration number is required.'));
+    if (!V.rcInOwnName) out.push(E('Vehicle must be registered in the officer’s own name — a car in the name of spouse / parents is not admissible.'));
+    if (!V.ownedBeforeMove) out.push(E('Vehicle must have been owned at the old duty station before the move (purchase after SOS needs Govt sanction).'));
+    if (V.mode === 'truck' && !num(V.weightKg)) out.push(E('Vehicle by truck: unladen weight from the RC is required (claim = weight x rate x km / 6000).'));
+    if ((V.mode === 'truck' || V.mode === 'own') && !num(V.km)) out.push(E('Vehicle: distance (km) is required.'));
+    if (V.mode === 'truck' && !num(V.bill)) out.push(E('Vehicle by truck: transporter’s bill amount is required.'));
+    if (V.mode === 'own' && claim.legs.some(l => (l.members || []).includes('self') && ['Air', 'Rail', 'Bus'].includes(l.mode) && num(l.fare) > 0)) out.push(W('You drove your own vehicle: a separate fare for yourself is not admissible in addition to its conveyance — check the legs.'));
+  }
+  if (c.adv + c.dts > c.rounded + 0.5) out.push(W('Advances (incl DTS) exceed the admissible amount by Rs ' + money(c.adv + c.dts - c.rounded) + ' — refund via e-MRO; penal interest applies.'));
+  dupCheck(claim, history, out);
+  return out;
+}
+function pdEnclosures(claim, add) {
+  const P = claim.pd, B = claim.baggage, V = claim.car;
+  add('attach', 'Posting order — IHQ of MoD (Army) letter', P.postingOrder + ' (attested copy; intranet posting list not accepted)', false, 'pd:posting');
+  if (P.moveOrder) add('attach', 'Movement order', P.moveOrder, false, 'pd:move');
+  add('attach', 'Part II order notifying POSOUT / SOS', P.partIIout || '', false, 'pd:p2out');
+  if (P.partIIin) add('attach', 'Part II order notifying POSTIN / TOS', P.partIIin, false, 'pd:p2in');
+  claim.legs.forEach(l => {
+    if (l.mode === 'Air') add('attach', 'Air ticket ' + (l.pnr ? 'PNR ' + l.pnr : '') + ' — ' + legLabel(l), (l.dts ? 'Booked through DTS. ' : 'Booked through ' + l.agent + '. ') + (l.bp ? 'Attach ORIGINAL boarding pass.' : 'Boarding pass lost: attach certificate from the airline on its letterhead.'), true, 'leg:' + l.id);
+    else if (l.mode === 'Rail' || (l.mode === 'Bus' && num(l.fare) > 0)) add('attach', l.mode + ' ticket ' + (l.pnr ? 'PNR ' + l.pnr : l.ticketNo || '') + ' — ' + legLabel(l), 'Original ticket.', true, 'leg:' + l.id);
+  });
+  if (claim.legs.some(l => l.dir !== 'Onward')) add('attach', 'Stn HQ NAC / Govt accommodation allotment letter (for additional fare)', P.addlFareNac || '', false, 'pd:addlnac');
+  if (B.mode !== 'none') {
+    add('attach', 'Transporter’s tax invoice / consignment note and cash receipt — household goods', [B.transporter, B.billNo ? 'Bill/CN ' + B.billNo : '', B.billDate ? 'dt ' + fD(B.billDate, true) : '', num(B.weight) ? num(B.weight) + ' kg' : '', B.truckNo ? 'Truck ' + B.truckNo : ''].filter(Boolean).join(', ') + '. Weight must be shown.', true, 'pd:bagbill');
+    if (B.mode === 'road') add('attach', 'Truck documents (baggage) — national permit, RC, fitness, PUC, insurance, driver’s licence; transporter GST / PAN', 'Photocopies', false, 'pd:bagtruck');
+  }
+  if (V.mode !== 'none') {
+    if (V.mode === 'truck' || V.mode === 'rail') add('attach', 'Transporter’s consignment note and cash receipt — ' + (V.veh || 'vehicle') + ' ' + (V.regNo || ''), [V.transporter, V.billNo ? 'Bill/CN ' + V.billNo : '', V.billDate ? 'dt ' + fD(V.billDate, true) : ''].filter(Boolean).join(', '), true, 'pd:carbill');
+    if (V.mode === 'truck') add('attach', 'Truck documents (vehicle) — national permit, RC, fitness, PUC, insurance, driver’s licence', 'Photocopies', false, 'pd:cartruck');
+    add('attach', 'RC and insurance of officer’s ' + (V.veh || 'vehicle') + ' ' + (V.regNo || '') + ' and officer’s driving licence', 'RC must be in the officer’s own name', false, 'pd:rc');
+  }
+  if (P.quarterVacated) add('attach', 'Quarter vacation certificate (old duty station)', '', false, 'pd:qvc');
+  if (P.postingType === 'toField') add('attach', 'Part II order declaring SPR', P.sprPartII || '', false, 'pd:spr');
+  if (P.accnAllotment) add('attach', 'Govt built married accommodation allotment letter', P.accnAllotment, false, 'pd:accn');
+  if (P.lienSanction) add('attach', 'Sanction extending lien period (Rule 16(ii) TR)', P.lienSanction, true, 'pd:lien');
+  if (P.waiverRef) add('attach', 'Time-bar waiver sanction (Rule 188 FR Pt I) — in original', P.waiverRef, true, 'pd:waiver');
+  if (P.relaxRef) add('attach', 'Relaxation sanction for booking through unauthorised agent', P.relaxRef, true, 'pd:relax');
+  if (num(claim.advance.amount) > 0) add('attach', 'Copy of advance requisition / receipt', 'Advance Rs ' + money(num(claim.advance.amount)), false, 'k:adv');
+}
+function pdForm(ctx) {
+  const { doc, claim, profile, rates, c } = ctx; const P = claim.pd, B = claim.baggage, V = claim.car;
+  doc.addPage('a4', 'p'); doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold'); txt(doc, 'CDA (O) A/C NO : ' + (profile.cdaAc || ''), 20, 14); underlineText(doc, 'In lieu of IAFT-1715', 190, 14, 'right');
+  doc.setFontSize(11); underlineText(doc, 'TRAVELLING ALLOWANCE CLAIM FOR MOVE ON PERMANENT TRANSFER', 105, 23, 'center');
+  doc.setFontSize(9.5); txt(doc, 'IN RESPECT OF ' + fullId(profile).toUpperCase(), 105, 29, { align: 'center' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  const fam = profile.family || [];
+  const mem = P.members.map(id => id === 'self' ? 'Self' : ((fam.find(f => f.id === id) || {}).rel || '?'));
+  let y = infoRows(doc, [
+    ['Rank & Name', rankName(profile)], ['Corps / Office', profile.unit], ['Personal No', profile.pno], ['CDA Acct No', profile.cdaAc],
+    ['Basic Pay', 'Rs ' + money(c.basic) + '/- (at the time of permanent move; MSP/NPA excluded for CTG)'], ['Pay Level', profile.payLevel],
+    ['Rule in TR/SR', 'Rules 57, 58, 67 TR read with ' + AUTH_7CPC],
+    ['Rates applied', rates.label + ' (in force on date of move ' + fD(rates._date, true) + ')'],
+    ['Transfer from', P.fromStn], ['Transfer to', P.toStn + (P.postingType === 'toField' ? ' (field posting; baggage to SPR)' : P.postingType === 'fromField' ? ' (from field area)' : '')],
+    ['Date of move (SOS)', fD(P.sosDate, true)],
+    ['Authority', [P.postingOrder, P.moveOrder].filter(Boolean).join('; ')],
+    ['Particulars of journey', mem.join(', ') + ' — Total ' + P.members.length]
+  ], 20, 38, 42, 128);
+  const body = [];
+  const sec = t => body.push([{ content: t, colSpan: 8, styles: { fontStyle: 'bold', fillColor: [240, 240, 240] } }]);
+  sec('Journeys (old duty station to new duty station)');
+  c.legs.forEach(x => { const l = x.leg; const who = (l.members || []).map(id => id === 'self' ? 'Self' : ((fam.find(f => f.id === id) || {}).rel || '?')).join(', ');
+    body.push([l.from + '\n' + fD(l.depDT) + ' ' + fT(l.depDT), l.to + '\n' + fD(l.arrDT) + ' ' + fT(l.arrDT), l.mode, l.cls || '-', l.km ? l.km : '-', money(x.fare), money(x.adm),
+      [who, l.dir !== 'Onward' ? 'Additional fare (Rule 67(a)(i)(5) TR)' : '', l.dts ? 'Booked through DTS' : (['Air', 'Rail'].includes(l.mode) ? 'Booked through ' + l.agent : ''), l.pnr ? 'PNR ' + l.pnr : '', l.mode === 'Own Arrangement' ? 'Own arrangement' : '', x.note, l.remarks].filter(Boolean).join(', ')]); });
+  if (!c.legs.length) body.push([{ content: 'No journey claimed in this bill', colSpan: 8 }]);
+  if (B.mode !== 'none') { sec('Transportation of personal effects');
+    body.push([{ content: 'Household goods ' + (num(B.weight) ? num(B.weight) + ' kg ' : '') + 'from ' + P.fromStn + ' to ' + (P.postingType === 'toField' ? 'SPR' : P.toStn) + ' by ' + (B.mode === 'road' ? 'road' : 'goods train') + (B.transporter ? ' through ' + B.transporter : '') + (B.billNo ? ', bill / CN No ' + B.billNo : '') + (B.billDate ? ' dt ' + fD(B.billDate, true) : '') + (B.truckNo ? ', truck ' + B.truckNo : '') + '\n(Calculation: ' + c.bag.basis + ')', colSpan: 4 }, B.km || '-', money(num(B.bill)), money(c.bag.adm), 'Original bill att' ]); }
+  if (V.mode !== 'none') { sec('Conveyance of private vehicle');
+    body.push([{ content: (V.veh || 'Vehicle') + ' ' + (V.regNo || '') + ' from ' + P.fromStn + ' to ' + (P.postingType === 'toField' ? 'SPR' : P.toStn) + ' ' + ({ truck: 'loaded on truck', own: 'by road under own propulsion', rail: 'by train' }[V.mode]) + (V.transporter ? ' through ' + V.transporter : '') + (V.billNo ? ', CN No ' + V.billNo : '') + (V.mode === 'truck' ? ' (weight ' + num(V.weightKg) + ' kg as per RC)' : '') + '\n(Calculation: ' + c.car.basis + ')', colSpan: 4 }, V.km || '-', money(num(V.bill)), money(c.car.adm), V.mode === 'own' ? 'Self-driven' : 'Original bill att']); }
+  sec('Composite Transfer Grant');
+  body.push([{ content: 'CTG: ' + c.ctgWhy + ' — ' + (Math.round(c.ctgPct * 100) / 100) + '% of Rs ' + money(c.basic), colSpan: 5 }, '-', money(c.ctg), '']);
+  const tot = (label, a, b, rem) => body.push([{ content: label, colSpan: 5, styles: { halign: 'right', fontStyle: 'bold' } }, a == null ? '' : money(a), b == null ? '' : money(b), rem || '']);
+  tot('Total', c.incurred, c.gross); tot('Round off (+/-)', null, c.roundOff); tot('Total amount claimed', null, c.rounded);
+  if (c.dts) tot('Less tickets booked through DTS (treated as advance) (-)', null, -c.dts);
+  if (c.adv) tot('Less advance drawn' + (claim.advance.date ? ' on ' + fD(claim.advance.date, true) : '') + ' from ' + (claim.advance.src || '') + ' (-)', null, -c.adv);
+  tot(c.net >= 0 ? 'Balance amount to be credited' : 'Balance amount recoverable', null, Math.abs(c.net));
+  body.push([{ content: 'Amount in words: (Rupees ' + words(Math.abs(c.net)) + ' Only)', colSpan: 8, styles: { fontStyle: 'bold', halign: 'right' } }]);
+  doc.autoTable({ startY: y + 3, theme: 'grid', margin: { left: 12, right: 12 },
+    head: [['From', 'To', 'Mode', 'Class', 'Dist (km)', 'Amt paid (Rs)', 'Amt claimed (Rs)', 'Remarks']], body,
+    styles: { fontSize: 7.6, cellPadding: 1.3, lineColor: 60, lineWidth: 0.15, textColor: 0, valign: 'middle' }, headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold', halign: 'center' },
+    columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 26 }, 2: { cellWidth: 17 }, 3: { cellWidth: 15 }, 4: { cellWidth: 13, halign: 'right' }, 5: { cellWidth: 21, halign: 'right' }, 6: { cellWidth: 21, halign: 'right' }, 7: { cellWidth: 'auto' } } });
+  y = doc.lastAutoTable.finalY + 10; y = ensureSpace(doc, y, 30);
+  doc.setFont('helvetica', 'bold'); underlineText(doc, 'RECEIVED PAYMENT', 140, y); doc.setFont('helvetica', 'normal');
+  y += 16; txt(doc, '(Signature of the Claimant)', 140, y); y += 5; txt(doc, '(' + fullId(profile) + ')', 140, y);
+  txt(doc, 'Station : ' + (profile.station || ''), 20, y - 5); txt(doc, 'Date    : ' + fMY(claim.letterDate), 20, y);
+  // certificates
+  doc.addPage('a4', 'p'); doc.setFontSize(10); y = 20;
+  txt(doc, 'Certified that :-', 20, y); y += 8;
+  const deps = P.members.filter(id => id !== 'self').map(id => fam.find(f => f.id === id)).filter(f => f && !/wife|husband|spouse/i.test(f.rel || ''));
+  const cs = ['The journeys set out above have actually been performed by the mode and class indicated against the relevant columns, and the distances stated in the claim are correct.',
+    'No Govt transport was provided for the journeys for which mileage and/or cartage have been claimed, and no warrants or concession vouchers have been used by me / my family for any journey for which this claim is preferred.',
+    deps.length ? 'My ' + deps.map(f => (f.rel || '').toLowerCase()).join(', ') + ', for whom fares have been claimed, reside with me and are wholly dependent on me, and their income from all sources (including pension) does not exceed Rs 9,000/- per month.' : 'Dependency certificate: not applicable.'];
+  if (V.mode !== 'none') cs.push('The ' + (V.veh || 'vehicle') + ' No ' + (V.regNo || '______') + ' is registered in my own name and was owned by me at the old duty station before the move; only one vehicle has been claimed.');
+  if (B.mode !== 'none') cs.push('The personal effects conveyed are my own and of the members of my family, within the entitled scale of ' + PD_ENT_KG + ' kg' + (P.spouseCase !== 'na' ? ' (combined entitlement with my spouse, who is also in Govt service)' : '') + '.');
+  if (P.distanceCase === 'near') cs.push(P.residenceChanged ? 'A change of residence was actually involved.' : 'No change of residence was involved.');
+  cs.push('The claim has not been preferred previously.');
+  cs.forEach((t, i) => { y = ensureSpace(doc, y, 14); txt(doc, '(' + String.fromCharCode(97 + i) + ')', 22, y); y = wrap(doc, t, 32, y, 158, 5) + 2.5; });
+  y += 14; txt(doc, 'Signature of the Officer ____________________', 112, y); y += 5; txt(doc, '(' + fullId(profile) + ')', 112, y); y += 14;
+  certBlockCountersign(doc, y, profile, claim);
+}
+
+// ---------------------------------------------------------------- ADVANCE REQUISITION (In lieu of IAFA-194)
+function advanceEstimate(claim, profile, rates) {
+  const c = calc(claim, profile, rates);
+  const ov = (claim.advReq && claim.advReq.over) || {};
+  const nonDts = claim.legs.filter(l => !l.dts);
+  const fareAdm = c.legs.filter(x => !x.leg.dts).reduce((s, x) => s + x.adm, 0);
+  const pax = new Set(); claim.legs.forEach(l => (l.members && l.members.length ? l.members : ['self']).forEach(m => pax.add(m)));
+  let items;
+  if (claim.type === 'PD') items = [['fare', 'Fare (' + pax.size + ' person' + (pax.size > 1 ? 's' : '') + ')', fareAdm, nonDts.length ? '' : 'All tickets through DTS'], ['ctg', 'Composite Transfer Grant', c.ctg, c.ctgWhy],
+    ['bag', 'Baggage (personal effects)', claim.baggage.mode === 'road' ? (num(claim.baggage.bill) ? c.bag.adm : r2((num(rates.peRoadPerKm) || 63) * num(claim.baggage.km))) : c.bag.adm, c.bag.basis],
+    ['car', 'Conveyance of private vehicle', claim.car.mode === 'truck' && !num(claim.car.bill) ? c.car.cap : c.car.adm, c.car.basis]];
+  else if (claim.type === 'TD') items = [['fare', 'Fare / RMA', fareAdm, ''], ['hotel', 'Hotel / accommodation', c.stays.reduce((s, x) => s + x.admissible, 0), ''], ['food', 'Food lump sum / DA', c.food.total, c.food.days.length + ' day(s)'], ['local', 'Local conveyance', c.localAdm, '']];
+  else items = [['fare', 'Fare (' + pax.size + ' person' + (pax.size > 1 ? 's' : '') + ')', fareAdm, 'Air fares limited to LTC-80']];
+  items = items.map(([k, label, amt, note]) => ({ k, label, est: r2(amt), amt: ov[k] !== undefined && ov[k] !== '' ? r2(num(ov[k])) : r2(amt), note }));
+  const total = Math.round(items.reduce((s, x) => s + x.amt, 0));
+  return { items, total, est: Math.round(items.reduce((s, x) => s + x.est, 0)), pax: pax.size };
+}
+function advanceChecks(claim, profile, rates, history, today) {
+  today = today || new Date(); const out = []; const a = advanceEstimate(claim, profile, rates); const R = claim.advReq || {};
+  profileChecks(profile, out);
+  if (a.total <= 50) out.push(E('Advance must be more than Rs 50 (Rule 17(i)(A) TR).'));
+  a.items.forEach(x => { if (x.amt > x.est + 0.5) out.push(W(x.label + ': Rs ' + money(x.amt) + ' is more than the estimated entitlement Rs ' + money(x.est) + ' — advance must not exceed entitlement (Rule 17(vi) TR); excess attracts penal interest.')); });
+  const s = journeyStart(claim) || (claim.pd && pd(claim.pd.sosDate));
+  if (claim.type === 'LTC' && s) { const d = daysBetween(pd(R.reqDate) || today, s); if (d > 125) out.push(E('LTC advance cannot be drawn more than 125 days before the journey (currently ' + d + ' days).')); out.push(I('Produce outward tickets within 10 days of drawing the advance; refund it if the journey does not start within 120 days.')); }
+  if (claim.type === 'TD' && !claim.move.authority) out.push(E('Move sanction is required for a TD advance.'));
+  if (claim.type === 'PD' && !claim.pd.postingOrder) out.push(E('Posting order is required for a PD advance.'));
+  const open = history.filter(h => h.id !== claim.id && h.advReq && h.advReq.status === 'received' && UNSENT(h.status || 'Draft'));
+  if (open.length) out.push(W('Another advance appears unadjusted (' + open.length + ' claim' + (open.length > 1 ? 's' : '') + ' still in Draft). Concurrent advances are not ordinarily permissible (Rule 17(vii) TR).'));
+  return out;
+}
+// ------------------------------------------------------------ tracker: deadlines + follow-ups
+const STATUSES = ['Draft', 'Generated', 'Sent', 'Objection', 'Passed', 'Part passed', 'Returned'];
+const UNSENT = st => st === 'Draft' || st === 'Generated' || st === 'Returned';
+function addDays(d, n) { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
+function advTaken(claim) { return num((claim.advance || {}).amount) > 0 || (claim.advReq && claim.advReq.status === 'received'); }
+// When must this claim reach PCDA(O)? {due, basis, hard}
+function claimDue(claim) {
+  const e = journeyEnd(claim);
+  if (claim.type === 'PD') {
+    const ds = [e].concat([claim.baggage, claim.car].filter(x => x && x.mode && x.mode !== 'none').map(x => pd(x.deliveredOn))).filter(Boolean);
+    if (!ds.length) return null; const last = ds.sort((a, b) => b - a)[0];
+    return { due: addDays(last, 60), basis: '60 days from ' + (e && last.getTime() === e.getTime() ? 'completion of journey' : 'delivery of baggage / vehicle'), hard: !claim.pd.waiverRef };
+  }
+  if (!e) return null;
+  if (claim.type === 'LTC') {
+    const adv = num(claim.advance.amount) > 0 || claim.legs.some(l => l.dts);
+    return adv ? { due: addDays(e, 30), basis: '1 month from return — advance / DTS tickets drawn; late = advance recovered with penal interest', hard: !claim.ltc.waiverRef }
+      : { due: addDays(e, 60), basis: '60 days from return (Handbook Para 149; PCDA(O) allows up to 3 months)', hard: false };
+  }
+  return { due: addDays(e, 60), basis: '60 days from completion of return journey', hard: !(claim.move || {}).waiverRef };
+}
+// Alerts for one claim. level: 'e' overdue/urgent, 'w' soon, 'i' follow-up
+function claimAlerts(claim, today) {
+  today = startOfDay(today || new Date()); const out = []; const T = claim.track || {}; const st = claim.status || 'Draft';
+  const A = (level, msg, due) => out.push({ level, msg, due: due ? dayKey(due) : '', id: claim.id });
+  if (UNSENT(st)) {
+    const D = claimDue(claim);
+    if (D) {
+      const left = daysBetween(today, D.due);
+      if (left < 0) A(D.hard ? 'e' : 'w', 'Overdue by ' + (-left) + ' day' + (left === -1 ? '' : 's') + ' (' + D.basis + ').' + (D.hard ? ' Needs time-bar sanction now.' : ' Send immediately.'), D.due);
+      else if (left <= 15) A(left <= 7 ? 'e' : 'w', left === 0 ? 'Due today' : left + ' day' + (left === 1 ? '' : 's') + ' left to post it (' + D.basis + ').', D.due);
+      else if (advTaken(claim)) A('i', 'Advance drawn — claim due by ' + fD(dayKey(D.due), true) + '.', D.due);
+    } else if (advTaken(claim)) {
+      const ad = pd((claim.advance || {}).date) || pd((claim.advReq || {}).reqDate);
+      if (claim.type === 'LTC' && ad) { const lim = addDays(ad, 120); const left = daysBetween(today, lim); A(left < 15 ? 'e' : 'i', 'LTC advance drawn ' + fD(dayKey(ad), true) + ' — journey must start by ' + fD(dayKey(lim), true) + ' or the advance is refunded. Enter journey dates when done.', lim); }
+      else A('i', 'Advance drawn' + (ad ? ' on ' + fD(dayKey(ad), true) : '') + ' — enter journey dates so the claim deadline can be tracked.');
+    }
+    if (st === 'Returned') A('w', 'Returned by PCDA(O)' + (T.objDate ? ' on ' + fD(T.objDate, true) : '') + ' — correct and resubmit.');
+  }
+  if (st === 'Objection') {
+    const od = pd(T.objDate);
+    if (!pd(T.replyDate)) { const age = od ? daysBetween(od, today) : null; A(age != null && age > 30 ? 'e' : 'w', 'Objection' + (T.objText ? ': ' + T.objText.slice(0, 80) : '') + ' — reply not sent' + (age != null ? ' (' + age + ' days)' : '') + '.'); }
+    else { const age = daysBetween(pd(T.replyDate), today); if (age > 45) A('i', 'Objection reply sent ' + age + ' days ago, not yet settled — follow up with PCDA(O).'); }
+  }
+  if (st === 'Sent') { const sd = pd(T.sentDate); if (sd) { const age = daysBetween(sd, today); if (age > 60) A('i', 'Sent ' + age + ' days ago, not yet passed — check status with PCDA(O) or your CDA(O) A/C.'); } else A('i', 'Marked Sent — add the date you posted it so follow-up can be tracked.'); }
+  return out;
+}
+function trackerAlerts(claims, today) {
+  const rank = { e: 0, w: 1, i: 2 }; const all = [];
+  (claims || []).forEach(c => { try { claimAlerts(c, today).forEach(a => all.push(a)); } catch (e) { } });
+  return all.sort((a, b) => rank[a.level] - rank[b.level] || (a.due || '9').localeCompare(b.due || '9'));
+}
+function buildAdvancePDF(jsPDFCtor, claim, profile, rates, opts) {
+  opts = opts || {};
+  const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const a = advanceEstimate(claim, profile, rates); const R = claim.advReq || {};
+  const typ = claim.type === 'PD' ? 'PERMANENT DUTY' : claim.type === 'TD' ? 'TEMPORARY DUTY' : 'LEAVE TRAVEL CONCESSION';
+  const rule = claim.type === 'PD' ? 'Rule 67 TR' : claim.type === 'TD' ? 'Rules 114 & 114(A) TR' : 'Rule ' + ruleText(claim.ltc.rule) + ' TR';
+  const from = claim.type === 'PD' ? claim.pd.fromStn : (claim.legs[0] || {}).from || profile.dutyStn;
+  const to = claim.type === 'PD' ? claim.pd.toStn : claim.type === 'TD' ? claim.move.tdStn : claim.ltc.visitStn;
+  const s = journeyStart(claim), e = journeyEnd(claim);
+  const dFrom = claim.type === 'PD' && claim.pd.sosDate ? fD(claim.pd.sosDate, true) : s ? fD(dayKey(s), true) : '______';
+  const dTo = e ? fD(dayKey(e), true) : '______';
+  const nature = claim.type === 'PD' ? 'Permanent posting' : claim.type === 'TD' ? (claim.move.duty || 'Temporary duty') : 'LTC ' + ruleText(claim.ltc.rule) + ' (' + (claim.ltc.year || '') + ')';
+  const auth = claim.type === 'PD' ? [claim.pd.postingOrder, claim.pd.moveOrder].filter(Boolean).join('; ') : claim.type === 'TD' ? claim.move.authority : (claim.ltc.partII || 'Leave sanctioned');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); txt(doc, 'CDA (O) A/C NO : ' + (profile.cdaAc || ''), 20, 16);
+  doc.setFontSize(13); underlineText(doc, 'REQUISITION FOR ADVANCE', 105, 25, 'center');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); txt(doc, 'In lieu of I.A.F.A-194', 190, 30, { align: 'right' });
+  doc.setFontSize(10.5);
+  txt(doc, 'Voucher No : ' + (R.voucherNo || '____________________'), 20, 38); txt(doc, 'Dated : ' + fD(R.reqDate || dayKey(new Date()), true), 190, 38, { align: 'right' });
+  let y = 47;
+  y = wrap(doc, 'Received from the Pr. Controller of Defence Accounts (O), Pune a sum of Rs ' + money(a.total) + '/- (Rupees ' + words(a.total) + ' Only) in respect of ' + fullId(profile) + ', proceeding on ' + typ + ' under ' + rule + '.', 20, y, 170, 6) + 3;
+  y = infoRows(doc, [['Nature of duty', nature], ['From station', from], ['To station', to], ['Period', dFrom + ' to ' + dTo], ['Authority', auth]], 20, y, 38, 132) + 4;
+  doc.setFont('helvetica', 'bold'); txt(doc, 'Pay details :', 20, y); doc.setFont('helvetica', 'normal'); y += 6;
+  y = infoRows(doc, [['Basic Pay', 'Rs ' + money(num(claim.type === 'PD' ? (claim.pd.basicAtMove || profile.basicPay) : profile.basicPay)) + '   |   Pay Level ' + profile.payLevel + '   |   MSP Rs 15,500']], 28, y, 30, 140) + 3;
+  const body = a.items.filter(x => x.amt > 0 || x.k === 'fare').map((x, i) => [String(i + 1), x.label, money(x.amt), x.note || '']);
+  body.push([{ content: 'Total amount (Rs)', colSpan: 2, styles: { fontStyle: 'bold', halign: 'right' } }, { content: money(a.total), styles: { fontStyle: 'bold' } }, '']);
+  doc.autoTable({ startY: y, margin: { left: 28, right: 28 }, theme: 'grid', head: [[{ content: typ + ' — claimed for: ' + (a.pax > 1 ? 'Self and family (' + a.pax + ')' : 'Self'), colSpan: 4, styles: { halign: 'center' } }], ['Ser', 'Item', 'Amount (Rs)', 'Basis']], body,
+    styles: { fontSize: 9, cellPadding: 1.5, lineColor: 60, lineWidth: 0.15, textColor: 0 }, headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' }, columnStyles: { 0: { cellWidth: 12 }, 2: { cellWidth: 30, halign: 'right' } } });
+  y = doc.lastAutoTable.finalY + 6;
+  const cert = ['The advance does not exceed my entitlement under the rules.', 'No previous advance is outstanding against me.', 'I will submit the adjustment claim within the prescribed time limit, failing which the advance may be recovered with penal interest.'];
+  if (claim.type === 'LTC') cert.push('I will produce the outward journey tickets within 10 days of drawal of the advance, and refund it if the outward journey is not commenced within 120 days.');
+  if (claim.legs.some(l => l.dts)) cert.push('Tickets booked through DTS (Rs ' + money(claim.legs.filter(l => l.dts).reduce((s, l) => s + num(l.fare), 0)) + ') are not included in this requisition.');
+  txt(doc, 'Certified that :-', 20, y); y += 6;
+  cert.forEach((t, i) => { txt(doc, '(' + String.fromCharCode(97 + i) + ')', 22, y); y = wrap(doc, t, 31, y, 159, 5) + 1.5; });
+  y += 8;
+  doc.setFont('helvetica', 'bold'); txt(doc, 'COUNTERSIGNED', 20, y); doc.setFont('helvetica', 'normal');
+  txt(doc, '______________________', 20, y + 14); txt(doc, '(Name & appointment of CO)', 20, y + 19); txt(doc, 'Station : ' + (profile.station || ''), 20, y + 25);
+  txt(doc, '______________________', 120, y + 14); txt(doc, '(Signature of the Officer)', 120, y + 19); txt(doc, '(' + fullId(profile) + ')', 120, y + 25);
+  y += 31; y = ensureSpace(doc, y, 26);
+  doc.autoTable({ startY: y, margin: { left: 15, right: 15 }, theme: 'grid', head: [['Treasury', 'Name of payee', 'Amount of cheque', 'Date of cheque', 'Initials of Supdt "D" Sec', 'Initials of officer i/c "D" Sec']], body: [['', '', '', '', '', '']],
+    styles: { fontSize: 8, cellPadding: 2, lineColor: 80, lineWidth: 0.15, textColor: 0, minCellHeight: 8 }, headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold', halign: 'center' } });
+  y = doc.lastAutoTable.finalY + 10; doc.setFontSize(9);
+  ['Auditor', 'AAO/SO(A)', 'SAO/AO', 'W.O.'].forEach((t, i) => txt(doc, t, 25 + i * 45, y));
+  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(150); const w = doc.internal.pageSize.getWidth(), h = doc.internal.pageSize.getHeight(); doc.text('Advance requisition — ' + fullId(profile), 10, h - 5); if (opts.credit !== false) doc.text(CREDIT, w - 10, h - 5, { align: 'right' }); doc.setTextColor(0); }
+  return doc;
 }
 
 // ---------------------------------------------------------------- GEO
@@ -1738,7 +2106,8 @@ function parseTicket(items) {
   return r;
 }
 
-const api = { parseTicket, parseDateStr, parseTimeStr, haversineKm, estimateKm, CREDIT, RATES_DEFAULT, RANKS, LEVELS, MODES, AGENTS, AUTH_AGENTS, levelGroup, levelNum, entitlement, newProfile, newTD, newLTC, newLeg, newStay,
+const api = { RATE_SETS_DEFAULT, ratesFor, claimRefDate, claimMembers, newPD, pdCalc, pdChecks, ctgFactor, advanceEstimate, advanceChecks, buildAdvancePDF, parseTicket, parseDateStr, parseTimeStr, haversineKm, estimateKm, CREDIT, RATES_DEFAULT, RANKS, LEVELS, MODES, AGENTS, AUTH_AGENTS, levelGroup, levelNum, entitlement, newProfile, newTD, newLTC, newLeg, newStay,
+  APP_VER, STATUSES, claimDue, claimAlerts, trackerAlerts,
   calc, tdCalc, ltcCalc, tdFood, stayCalc, checks, enclosures, buildPDF, money, words, fD, fT, fMY, ageText, ageYears, pd, dayKey, uid, num, ruleText, claimTitle, journeyStart, journeyEnd, fullId };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CM = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1749,6 +2118,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const CM = window.CM;
 const VKEY = 'cm.vault.v1';
 const DESK = !!window.CM_DESKTOP;
+const RT = c => CM.ratesFor(S.settings.rateSets, c);
 const $app = () => document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1894,10 +2264,11 @@ function setAck() { try { localStorage.setItem(ACK, '1'); } catch (e) { UI.ackMe
 const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = () => /Android/i.test(navigator.userAgent);
 const installed = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-function installSteps() {
+function installSteps(iosOnly) {
   const and = '<div class="inst"><b>Android (Chrome)</b><ol><li>Open the app link in <b>Chrome</b>. If it opened inside WhatsApp, tap ⋮ → <i>Open in Chrome</i>.</li><li>Tap the ⋮ menu (top right) → <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Open <b>ClaimManager</b> from your home screen. It now works without internet.</li></ol></div>';
   const ios = '<div class="inst"><b>iPhone (Safari)</b><ol><li>Open the app link in <b>Safari</b> (not inside WhatsApp or Chrome). In WhatsApp, tap the link → share icon → <i>Open in Safari</i>.</li><li>Tap the <b>Share</b> button (square with ↑ arrow) → <b>Add to Home Screen</b> → <b>Add</b>.</li><li>Open <b>ClaimManager</b> from the home screen. It now works without internet.</li></ol><small>On iPhone, deleting the home-screen icon also deletes the app’s data — export a backup first.</small></div>';
   const pc = '<div class="inst"><b>Office PC (no internet)</b><ol><li>Copy <i>ClaimManager-PC.html</i> to the PC.</li><li>Open it in Chrome or Edge. Always open the same file from the same folder.</li></ol></div>';
+  if (iosOnly) return ios;
   return (installed() ? '<p class="okline">✓ Installed on this device</p>' : '') + (isIOS() ? ios + and : and + ios) + pc;
 }
 function noticeView() {
@@ -1917,7 +2288,7 @@ function noticeView() {
 let S = null; // {profile, claims, settings}
 const UI = { view: 'lock', claimId: null, tab: 0, msg: '', pinBuf: '', pinStage: 'unlock', pinFirst: '', fails: 0, lockUntil: 0, profTab: 0 };
 const UNIT_KEYS = ['unit', 'unitAddr', 'station', 'dutyStn', 'refPrefix', 'signName', 'signRank', 'signAppt', 'signFor'];
-function defaults() { const o = Object.assign(CM.newProfile(), { id: CM.uid() }); return { officers: [o], activeId: o.id, claims: [], settings: { rates: JSON.parse(JSON.stringify(CM.RATES_DEFAULT)), autoLockMin: 5, credit: true, logoOnLetter: false, checklist: true, multi: DESK, unitDefaults: {} } }; }
+function defaults() { const o = Object.assign(CM.newProfile(), { id: CM.uid() }); return { officers: [o], activeId: o.id, claims: [], settings: { rateSets: JSON.parse(JSON.stringify(CM.RATE_SETS_DEFAULT)), autoLockMin: 5, credit: true, logoOnLetter: false, checklist: true, multi: DESK, unitDefaults: {} } }; }
 function setActive(id) { S.activeId = id; S.profile = S.officers.find(o => o.id === id) || S.officers[0]; S.activeId = S.profile.id; }
 const myClaims = () => S.claims.filter(c => c.officerId === S.activeId);
 function migrate(st) {
@@ -1927,7 +2298,12 @@ function migrate(st) {
   delete st.profile;
   st.settings = Object.assign(d.settings, st.settings || {});
   st.settings.unitDefaults = st.settings.unitDefaults || {};
-  st.settings.rates = Object.assign(d.settings.rates, st.settings.rates || {});
+  if (!st.settings.rateSets || !st.settings.rateSets.length) {
+    st.settings.rateSets = JSON.parse(JSON.stringify(CM.RATE_SETS_DEFAULT));
+    const old = st.settings.rates, last = st.settings.rateSets[st.settings.rateSets.length - 1];
+    if (old) { if (CM.num(old.rationPerDay) > 0) last.rationPerDay = CM.num(old.rationPerDay); if (CM.num(old.rmaPerKm) > 0 && CM.num(old.rmaPerKm) !== 20) last.rmaPerKm = CM.num(old.rmaPerKm); }
+  }
+  delete st.settings.rates;
   st.claims = st.claims || [];
   if (!DESK) st.settings.multi = false;
   st.claims.forEach(c => { if (!c.officerId) c.officerId = st.activeId; });
@@ -1967,12 +2343,12 @@ function render() {
   if (UI.view === 'lock') { a.innerHTML = lockView(); return; }
   const sideEl = document.querySelector('aside.side'); const sideY = sideEl ? sideEl.scrollTop : 0;
   const body = '<main>' + ({ home: homeView, officers: officersView, profile: profileView, settings: settingsView, claim: claimView }[UI.view])() + '</main>';
-  a.innerHTML = header() + (DESK ? '<div class="dwrap"><aside class="side">' + sideView() + '</aside>' + body + '</div>' : body) + dpView() + pagesView() + noticeView() + (UI.toast ? '<div class="toast" data-act="toastX">' + esc(UI.toast) + '</div>' : '') + (storageOK ? '' : '<div class="banner err">Phone storage is blocked in this browser view — data is only in memory. Export a backup before closing.</div>');
+  a.innerHTML = header() + (DESK ? '<div class="dwrap"><aside class="side">' + sideView() + '</aside>' + body + '</div>' : body) + dpView() + pagesView() + bakView() + noticeView() + (UI.toast ? '<div class="toast" data-act="toastX">' + esc(UI.toast) + '</div>' : '') + (storageOK ? '' : '<div class="banner err">Phone storage is blocked in this browser view — data is only in memory. Export a backup before closing.</div>');
   if (UI.view === UI._lastView && UI.tab === UI._lastTab) window.scrollTo(0, keepY); else window.scrollTo(0, 0);
   if (DESK) { const se = document.querySelector('aside.side'); if (se) se.scrollTop = sideY; }
   UI._lastView = UI.view; UI._lastTab = UI.tab;
   updateLive();
-  if (UI.toast && !UI._tt) UI._tt = setTimeout(() => { UI.toast = null; UI._tt = null; const t = document.querySelector('.toast'); if (t) t.remove(); }, 6000);
+  if (UI.toast && UI._ttMsg !== UI.toast) { clearTimeout(UI._tt); UI._ttMsg = UI.toast; UI._tt = setTimeout(() => { UI.toast = null; UI._tt = null; UI._ttMsg = null; const t = document.querySelector('.toast'); if (t) t.remove(); }, 7000); }
 }
 function appLogo(sz) {
   const g = 'lg' + sz, m = 'lm' + sz;
@@ -1988,9 +2364,10 @@ function sideView() {
     h += '<div class="sh"><b>Officers <small>' + S.officers.length + '</small></b>' + btn('+ Add', 'addOff', {}, 'sm') + '</div>' +
       '<input class="search" id="oq" placeholder="Search name / IC no / CDA a/c" value="' + esc(UI.oq || '') + '">' +
       '<div class="olist">' + (list.map(o => { const n = S.claims.filter(c => c.officerId === o.id).length; return '<button class="oi' + (o.id === S.activeId ? ' on' : '') + '" data-act="pickOff" data-id="' + o.id + '"><b>' + esc((o.rank ? o.rank + ' ' : '') + (o.name || '(no name)')) + '</b><small>' + esc(o.pno || '—') + (n ? ' · ' + n + ' claim' + (n > 1 ? 's' : '') : '') + '</small></button>'; }).join('') || '<p class="small">No match.</p>') + '</div>' +
+      '<div class="sxl"><b>Officer’s phone file</b><div>' + btn('⬆ Add from file', 'mergeStart', {}, 'sm') + btn('⬇ Make file', 'xferOut', {}, 'sm') + '</div><input type="file" id="mergeFile" accept=".json,application/json" hidden></div>' +
       '<div class="sxl"><b>Excel</b><div>' + btn('⬆ Import', 'impXls', {}, 'sm') + btn('⬇ Template', 'xlsTpl', {}, 'sm') + btn('Export', 'xlsOut', {}, 'sm') + '</div><input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>' + (UI.impMsg ? '<p class="small">' + esc(UI.impMsg) + '</p>' : '') + '</div>';
   }
-  return h + '<p class="credit">ClaimManager · designed by SM</p>';
+  return h + '<p class="credit">ClaimManager ' + CM.APP_VER + ' · designed by SM</p>';
 }
 function header() {
   const back = UI.view !== 'home' ? '<button class="ib" data-act="go" data-v="home" aria-label="Back">‹</button>' : appLogo(30);
@@ -2000,6 +2377,7 @@ function header() {
 function claimName(c) {
   const s = CM.journeyStart(c);
   if (c.type === 'TD') return 'TD — ' + (c.move.tdStn || 'New') + (s ? ' — ' + CM.fD(CM.dayKey(s)) : '');
+  if (c.type === 'PD') return 'Posting — ' + (c.pd.fromStn || '?') + ' → ' + (c.pd.toStn || 'New') + (c.pd.sosDate ? ' — ' + CM.fD(c.pd.sosDate) : '');
   return 'LTC ' + CM.ruleText(c.ltc.rule) + ' — ' + (c.ltc.visitStn || 'New') + ' — ' + c.ltc.year;
 }
 
@@ -2008,18 +2386,77 @@ function lockView() {
   const has = !!sGet();
   if (!window.crypto || !crypto.subtle) return '<div class="lock"><h2>Secure context needed</h2><p>Open this app over https (e.g. your GitHub Pages link). Encryption is unavailable here.</p></div>';
   if (!has && UI.pinStage === 'unlock') UI.pinStage = 'new';
+  if (!has && UI.pinStage === 'new' && !DESK && isIOS() && !installed() && !UI.iosAnyway && acked()) return '<div class="lockwrap"><div class="lock"><div class="lhero">' + appLogo(64) + '<div class="appname">Claim<span>Manager</span></div></div>' +
+    '<div class="lcard gate"><h2>Install it first</h2><p>On iPhone, Safari deletes the data of websites you don’t open for 7 days. Your claims are only on this phone, so install ClaimManager on the Home Screen before you start — the installed app keeps its data.</p>' + installSteps(true) + '</div>' +
+    '<button class="link" data-act="iosAnyway">Continue in Safari anyway (not recommended)</button></div></div>' + noticeView();
   const title = { unlock: 'Enter PIN', new: 'Set a 6-digit PIN', confirm: 'Confirm PIN', restore: 'Backup PIN' }[UI.pinStage] || 'PIN';
   const dots = '<div class="dots">' + [0, 1, 2, 3, 4, 5].map(i => '<i class="' + (i < UI.pinBuf.length ? 'on' : '') + '"></i>').join('') + '</div>';
   const sublet = { 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ' };
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? '<button class="key' + (k === '⌫' ? ' bk' : '') + '" data-act="pin" data-k="' + k + '" aria-label="' + (k === '⌫' ? 'Delete' : k) + '">' + (k === '⌫' ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>' : k + '<small>' + (sublet[k] || '&nbsp;') + '</small>') + '</button>' : '<span></span>').join('');
   const note = UI.pinStage !== 'unlock' ? '<p class="lnote">Your data is encrypted on this device with this PIN. A forgotten PIN cannot be recovered — keep an encrypted backup (Settings).</p>' : '';
   const sub = { unlock: 'Welcome back', new: 'Secure your claims', confirm: 'One more time', restore: 'Restore backup' }[UI.pinStage] || '';
-  return '<div class="lockwrap"><div class="lock"><div class="lhero">' + appLogo(72) + '<div class="appname">Claim<span>Manager</span></div><div class="sm"><i></i><b>designed by SM</b><i></i></div><div class="lsub">TD · LTC claims for PCDA(O)</div></div>' +
+  return '<div class="lockwrap"><div class="lock"><div class="lhero">' + appLogo(72) + '<div class="appname">Claim<span>Manager</span></div><div class="sm"><i></i><b>designed by SM</b><i></i></div><div class="lsub">TD · LTC · Posting claims for PCDA(O) · ' + CM.APP_VER + '</div></div>' +
     '<div class="lcard"><div class="lsub2">' + sub + '</div><h2>' + title + '</h2>' + dots.replace('class="dots"', 'class="dots' + (UI.shake ? ' shake' : '') + '"') + '<p class="err">' + esc(UI.msg) + '</p><div class="keypad">' + keys + '</div></div>' + note +
     (UI.pinStage === 'unlock' ? '<button class="link" data-act="restoreStart">Restore from backup file</button>' : '') + '<input type="file" id="restoreFile" accept=".json,.cmbak,application/json" hidden><button class="link" data-act="about">About · privacy · install</button></div></div>' + noticeView();
 }
 
 // ---- home
+function needBackup() { const lb = S.settings.lastBackup; return S.claims.length > 0 && S.claims.some(c => !lb || c.updated > lb); }
+function installNag() {
+  if (DESK || installed() || !isIOS()) return '';
+  return '<div class="banner warn nag hard"><div><b>Not installed — iPhone may delete this data</b><br>Safari clears data of sites you don’t open for 7 days. Back up, then <i>Share → Add to Home Screen</i>, open the installed app and use <i>Restore from backup file</i>. (The installed app has its own storage.)</div>' + btn('Back up', 'exportBak', {}, 'sm primary') + '</div>';
+}
+function bakView() {
+  const B = UI.bak; if (!B) return '';
+  const canShare = !DESK && navigator.canShare && navigator.canShare({ files: [new File([B.blob], B.name, { type: 'application/json' })] });
+  return '<div class="sheetbg" data-act="bakClose"></div><div class="sheet anim" role="dialog"><div class="sh"><b>' + esc(B.title) + '</b><button class="ib" data-act="bakClose">✕</button></div>' +
+    (B.code ? '<div class="xcode"><small>Transfer code</small><b>' + B.code.slice(0, 3) + ' ' + B.code.slice(3) + '</b><p>Tell this code to the person in person or by call. Do not send it in the same message as the file.</p></div>' : '') +
+    '<p class="small">' + esc(B.note) + '</p><div class="grid2">' + (canShare ? btn('Save / share file…', 'bakShare', {}, 'primary') : '') + '<a class="btn' + (canShare ? '' : ' primary') + '" data-act="bakDl" href="' + B.url + '" download="' + esc(B.name) + '">Download</a></div>' +
+    (B.done ? '<p class="okline">✓ ' + esc(B.done) + '</p>' : '') + '</div>';
+}
+async function packFiles(ids, key) { const out = {}; for (const id of ids) { try { const r = await idbGet(id); if (!r) continue; const rec = key ? await encRec(await decRec(r), key) : r; out[id] = { iv: b64big(rec.iv), ct: b64big(rec.ct) }; } catch (e) { } } return out; }
+async function makeBackup() {
+  clearTimeout(saveTimer); const raw = await encryptState(); sSet(raw);
+  const v = JSON.parse(raw); v.app = 'claim-manager'; v.files = await packFiles(Object.keys(await idbAll()));
+  const blob = new Blob([JSON.stringify(v)], { type: 'application/json' });
+  UI.bak = { blob, name: 'ClaimManager-backup-' + CM.dayKey(new Date()) + '.json', url: URL.createObjectURL(blob), title: 'Backup ready', kind: 'full',
+    note: 'Encrypted with your PIN. Save it to Files, Google Drive or email it to yourself. To restore: lock screen → Restore from backup file.' };
+}
+async function makeTransfer(offIds) {
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+  const salt = crypto.getRandomValues(new Uint8Array(16)); const key = await deriveKey(code, salt);
+  const offs = S.officers.filter(o => offIds.includes(o.id)); const cls = S.claims.filter(c => offIds.includes(c.officerId));
+  const st = { kind: 'transfer', officers: JSON.parse(JSON.stringify(offs)), claims: JSON.parse(JSON.stringify(cls)) };
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(st)));
+  const v = { v: 1, app: 'claim-manager', kind: 'transfer', salt: b64(salt), iv: b64(iv), ct: b64(ct), saved: new Date().toISOString(), files: await packFiles(cls.flatMap(claimFileIds), key) };
+  const blob = new Blob([JSON.stringify(v)], { type: 'application/json' }); const who = (offs[0] && offs[0].pno || 'officer').replace(/[^\w-]/g, '');
+  UI.bak = { blob, code, name: 'ClaimManager-transfer-' + who + '-' + CM.dayKey(new Date()) + '.json', url: URL.createObjectURL(blob), title: 'Transfer file ready', kind: 'xfer',
+    note: cls.length + ' claim' + (cls.length === 1 ? '' : 's') + ' and the profile of ' + offs.map(o => CM.fullId(o)).join(', ') + '. On the other device: Settings → Add claims from a file, then enter the code. Nothing already there is deleted.' };
+}
+const NPNO = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function mergeRaw(raw, code) {
+  const r = await decryptVault(raw, code); const st = r.state; const v = JSON.parse(raw);
+  const inOff = st.officers || (st.profile ? [st.profile] : []); const map = {}; let add = 0, upd = 0, same = 0, skip = 0, offAdd = 0;
+  const fill = (t, o) => { Object.keys(o).forEach(k => { if (k === 'id') return; if (t[k] === '' || t[k] == null || (Array.isArray(t[k]) && !t[k].length)) t[k] = JSON.parse(JSON.stringify(o[k])); }); };
+  for (const o of inOff) {
+    let t = S.officers.find(x => NPNO(x.pno) && NPNO(x.pno) === NPNO(o.pno));
+    if (!t) { if (!S.settings.multi) { if (!NPNO(S.profile.pno)) t = S.profile; else continue; } else { const blank = S.officers.find(x => !NPNO(x.pno) && !x.name && !S.claims.some(c => c.officerId === x.id)); if (blank) t = blank; else { t = Object.assign(CM.newProfile(), JSON.parse(JSON.stringify(o)), { id: CM.uid() }); S.officers.push(t); } offAdd++; } }
+    fill(t, o); map[o.id] = t.id;
+  }
+  for (const c0 of (st.claims || [])) {
+    const c = JSON.parse(JSON.stringify(c0)); const tid = map[c.officerId] || (inOff.length === 1 ? map[inOff[0].id] : null);
+    if (!tid) { skip++; continue; }
+    const ex = S.claims.find(x => x.id === c.id);
+    if (ex && ex.updated >= c.updated) { same++; continue; }
+    const docs = {}, fmeta = {};
+    for (const [k, ids] of Object.entries(c.docs || {})) { docs[k] = []; for (const fid of ids) { const f = (v.files || {})[fid]; if (!f) continue; try { const nid = await putFile(await decRec({ iv: unb64(f.iv), ct: unb64(f.ct).buffer }, r.key)); docs[k].push(nid); if ((c.fmeta || {})[fid]) fmeta[nid] = c.fmeta[fid]; } catch (e) { } } }
+    c.docs = docs; c.fmeta = fmeta; c.officerId = tid;
+    if (ex) { dropFiles(claimFileIds(ex)); S.claims[S.claims.indexOf(ex)] = c; upd++; } else { S.claims.push(c); add++; }
+  }
+  save();
+  return 'Added ' + add + ' claim' + (add === 1 ? '' : 's') + (upd ? ', updated ' + upd : '') + (same ? ', ' + same + ' already up to date' : '') + (offAdd ? ', ' + offAdd + ' new officer' + (offAdd === 1 ? '' : 's') : '') + (skip ? '. Skipped ' + skip + ' claim' + (skip === 1 ? '' : 's') + ' of other officers (this phone holds only your own).' : '.');
+}
 function backupNag() {
   const lb = S.settings.lastBackup; const days = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
   const changed = S.claims.some(c => !lb || c.updated > lb);
@@ -2030,15 +2467,15 @@ function homeView() {
   const p = S.profile;
   const incomplete = !p.pno || !p.name || !p.cdaAc || !p.unit;
   const list = myClaims().sort((a, b) => b.updated.localeCompare(a.updated)).map(c => {
-    let net = 0; try { net = CM.calc(c, S.profile, S.settings.rates).net; } catch (e) { }
-    return '<div class="claim" data-act="open" data-id="' + c.id + '"><div><b>' + esc(claimName(c)) + '</b><small>Updated ' + CM.fD(c.updated.slice(0, 10), true) + '</small></div><div class="r"><span class="amt">Rs ' + CM.money(net) + '</span><span class="chip ' + c.status.toLowerCase() + '">' + c.status + '</span></div></div>';
+    let net = 0; try { net = CM.calc(c, S.profile, RT(c)).net; } catch (e) { }
+    return '<div class="claim" data-act="open" data-id="' + c.id + '"><div><b>' + esc(claimName(c)) + '</b><small>Updated ' + CM.fD(c.updated.slice(0, 10), true) + '</small></div><div class="r"><span class="amt">Rs ' + CM.money(net) + '</span><span class="chip ' + (c.status || 'Draft').toLowerCase().replace(/ /g, '-') + '">' + (c.status || 'Draft') + '</span>' + dueChip(c) + '</div></div>';
   }).join('') || '<p class="empty">No claims yet.</p>';
   const ob = S.settings.multi && !DESK ? '<div class="obar" data-act="go" data-v="officers"><div><small>Officer</small><b>' + esc(CM.fullId(p) || '(new officer)') + '</b></div><span class="btn sm">Change ›</span></div>' : '';
   return ob + (incomplete ? '<div class="banner warn">Complete your profile first — it fills every claim. ' + btn('Open profile', 'go', { v: 'profile' }, 'sm') + '</div>' : '') +
-    backupNag() + '<div class="hero"><small>' + (S.settings.multi ? 'New claim for this officer' : 'Hello' + (p.rank ? ', ' + esc(p.rank) : '')) + '</small><b>' + esc(S.settings.multi ? (CM.fullId(p) || 'Select officer') : 'What are you claiming today?') + '</b><div class="grid2">' + btn('✈️ TD claim', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC claim', 'newClaim', { t: 'LTC' }) + '</div></div>' +
+    backupNag() + installNag() + attnCard() + '<div class="hero"><small>' + (S.settings.multi ? 'New claim for this officer' : 'Hello' + (p.rank ? ', ' + esc(p.rank) : '')) + '</small><b>' + esc(S.settings.multi ? (CM.fullId(p) || 'Select officer') : 'What are you claiming today?') + '</b><div class="grid2">' + btn('✈️ TD', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC', 'newClaim', { t: 'LTC' }) + btn('🚚 Posting', 'newClaim', { t: 'PD' }) + '</div></div>' +
     card(S.settings.multi ? 'Claims of this officer' : 'My claims', list) +
     (DESK ? '' : '<div class="grid2">' + btn('👤 Profile', 'go', { v: 'profile' }) + btn('⚙️ Settings & backup', 'go', { v: 'settings' }) + '</div>') +
-    '<p class="foot">Data stays on this device, encrypted. Nothing is sent anywhere.</p><p class="credit">ClaimManager · designed by SM</p>';
+    '<p class="foot">Data stays on this device, encrypted. Nothing is sent anywhere.</p><p class="credit">ClaimManager ' + CM.APP_VER + ' · designed by SM</p>';
 }
 
 // ---- officers (clerk mode)
@@ -2050,7 +2487,7 @@ function officersView() {
   return '<input class="search" id="oq" placeholder="Search name, IC no, CDA a/c" value="' + esc(UI.oq || '') + '">' +
     '<div class="grid2">' + btn('+ Add officer', 'addOff', {}, 'primary') + btn('Import Excel / CSV', 'impXls') + '</div><input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>' +
     card(S.officers.length + ' officer' + (S.officers.length === 1 ? '' : 's'), list || '<p class="empty">No match.</p>') +
-    (DESK ? '<div class="grid2">' + btn('Download Excel template', 'xlsTpl', {}, 'sm') + btn('Export officers to Excel', 'xlsOut', {}, 'sm') + '</div>' : '') +
+    (DESK ? '<div class="grid2">' + btn('Download Excel template', 'xlsTpl', {}, 'sm') + btn('Export officers to Excel', 'xlsOut', {}, 'sm') + '</div>' + '<div class="grid2">' + btn('Add claims from officer’s file', 'mergeStart', {}, 'sm') + btn('Make file for current officer', 'xferOut', {}, 'sm') + '</div><input type="file" id="mergeFile" accept=".json,application/json" hidden>' : '') +
     (UI.impMsg ? '<div class="info">' + esc(UI.impMsg) + '</div>' : '');
 }
 const XCOLS = [['pno', 'Personal No'], ['rank', 'Rank'], ['name', 'Name'], ['dob', 'DOB'], ['payLevel', 'Pay Level'], ['basicPay', 'Basic Pay'], ['cdaAc', 'CDA AC No'], ['unit', 'Unit'], ['dutyStn', 'Duty Station'],
@@ -2111,7 +2548,7 @@ function officerRow(o) {
 // ---- profile
 function profileView() {
   const p = S.profile;
-  const ent = CM.entitlement(p.payLevel); const g = S.settings.rates[ent.group];
+  const ent = CM.entitlement(p.payLevel); const g = CM.ratesFor(S.settings.rateSets, null)[ent.group];
   const tabs = ['Personal', 'Unit & letter', 'Family', 'Past LTC'];
   let body = '';
   if (UI.profTab === 0) body = card('Personal', row(fld('Personal No', 'p', 'pno', { ph: 'As in service records' }), fld('Rank', 'p', 'rank', { type: 'select', opts: CM.RANKS.map(r => r[0]), rr: 1 })) +
@@ -2135,12 +2572,20 @@ function profileView() {
 // ---- settings
 function settingsView() {
   const r = 's', g = k => 'rates.' + k;
-  return card('Rates (edit when Govt revises)', '<p class="small">Defaults: rates w.e.f. ' + esc(S.settings.rates.effective) + ' (25% enhancement on DA reaching 50%). Verify against latest orders.</p>' +
-    '<h4>Level 14 & above</h4>' + row(fld('Hotel/day', r, g('hi.hotel'), { type: 'number' }), fld('Food lump sum/day', r, g('hi.food'), { type: 'number' })) +
-    '<h4>Level 12 – 13B</h4>' + row(fld('Hotel/day', r, g('mid.hotel'), { type: 'number' }), fld('Food lump sum/day', r, g('mid.food'), { type: 'number' })) +
-    '<h4>Level 10 – 11</h4>' + row(fld('Hotel/day', r, g('lo.hotel'), { type: 'number' }), fld('Food lump sum/day', r, g('lo.food'), { type: 'number' })) + fld('Non-AC taxi cap/day', r, g('lo.taxiCap'), { type: 'number' }) +
-    row(fld('RMA Rs/km (default)', r, g('rmaPerKm'), { type: 'number', hint: 'Per Stn HQ order / PCDA(O) Wing Circular 10 (03 Sep 2024)' }), fld('Ration money Rs/day', r, g('rationPerDay'), { type: 'number', hint: 'For ration deduction on TD' })) +
-    fld('Authority line printed for rates', r, g('authority'), { type: 'textarea', rows: 3 })) +
+  const sets = S.settings.rateSets;
+  const rs = sets.map((x, i) => {
+    const open = UI.rsOpen === i; const gg = k => 'rateSets.' + i + '.' + k;
+    const nx = sets[i + 1] && CM.pd(sets[i + 1].from); const to = nx ? CM.fD(CM.dayKey(new Date(nx.getTime() - 864e5)), true) : 'till revised';
+    return '<div class="rset' + (open ? ' open' : '') + '"><button class="rhead" data-act="rsToggle" data-i="' + i + '"><div><b>' + esc(x.label || 'Rate period') + '</b><small>' + CM.fD(x.from, true) + ' – ' + to + '</small></div><span>' + (open ? '▾' : '▸') + '</span></button>' +
+      (open ? '<div class="rbody">' + row(fld('Applies from', r, gg('from'), { type: 'date', rr: 1 }), fld('Name', r, gg('label'))) +
+        '<h4>Level 14 & above</h4>' + row(fld('Hotel/day', r, gg('hi.hotel'), { type: 'number' }), fld('Food lump sum/day', r, gg('hi.food'), { type: 'number' })) +
+        '<h4>Level 12 – 13B</h4>' + row(fld('Hotel/day', r, gg('mid.hotel'), { type: 'number' }), fld('Food lump sum/day', r, gg('mid.food'), { type: 'number' })) +
+        '<h4>Level 10 – 11</h4>' + row(fld('Hotel/day', r, gg('lo.hotel'), { type: 'number' }), fld('Food lump sum/day', r, gg('lo.food'), { type: 'number' })) + fld('Non-AC taxi cap/day', r, gg('lo.taxiCap'), { type: 'number' }) +
+        '<h4>Road</h4>' + row(fld('RMA Rs/km (default)', r, gg('rmaPerKm'), { type: 'number', hint: 'Use the rate notified by your Stn HQ' }), fld('Personal effects by road Rs/km', r, gg('peRoadPerKm'), { type: 'number', hint: 'For full 6,000 kg (posting)' })) +
+        fld('Ration money Rs/day', r, gg('rationPerDay'), { type: 'number', hint: 'For ration deduction on TD' }) +
+        fld('Authority printed on claims', r, gg('authority'), { type: 'textarea', rows: 3 }) + (i > 0 ? btn('Delete this period', 'rsDel', { i }, 'sm danger') : '') + '</div>' : '') + '</div>';
+  }).join('');
+  return card('Rates by period', '<p class="small">Each claim uses the rates in force on its journey date (posting: date of move). Add a new period when Govt revises rates — older claims keep the old rates.</p>' + rs + btn('+ Add new rate period', 'rsAdd', {}, 'sm')) +
     card('PDF options', fld('Print "ClaimManager — designed by SM" in the PDF footer', r, 'credit', { type: 'check' }) +
       fld('Add auto-filled PCDA(O) checklist as last page', r, 'checklist', { type: 'check' })) +
     (DESK ? card('Clerk mode', fld('Several officers (for unit clerk / office PC)', r, 'multi', { type: 'check', rr: 1, hint: 'Keep many officers, import them from Excel, switch officer before making a claim.' }) +
@@ -2154,18 +2599,22 @@ function settingsView() {
     card('About', '<p class="small">Data stays on this device. No server or database. Made by SM for coursemates.</p>' + btn('About · privacy · install', 'about', {}, 'sm')) +
     card('Security', fld('Auto-lock after (minutes idle)', r, 'autoLockMin', { type: 'number' }) + btn('Change PIN', 'changePin')) +
     card('Backup', '<p class="small">The backup file is encrypted with your PIN. Keep it in your own Drive/email — without the PIN it is unreadable.</p>' +
-      '<div class="grid2">' + btn('Export backup', 'exportBak', {}, 'primary') + btn('Import backup', 'restoreStart') + '</div><input type="file" id="restoreFile" accept=".json,.cmbak,application/json" hidden>') +
+      '<div class="grid2">' + btn('Export backup', 'exportBak', {}, 'primary') + btn('Replace with backup', 'restoreStart') + '</div><input type="file" id="restoreFile" accept=".json,.cmbak,application/json" hidden>' +
+      '<p class="small"><b>Replace</b> wipes this device and loads the backup. To <b>add</b> claims without losing anything here, use:</p>' + btn('Add claims from a file', 'mergeStart', {}, 'sm') + '<input type="file" id="mergeFile" accept=".json,application/json" hidden>') +
+    card(S.settings.multi ? 'Send to an officer' : 'Send to unit clerk', '<p class="small">' + (S.settings.multi ? 'Makes a file with the selected officer’s profile and claims for his phone' : 'Makes a file with your profile and claims for the clerk’s PC edition') + '. It is locked with a one-time 6-digit code — your PIN is never shared.</p>' + btn(S.settings.multi ? 'Make file for ' + esc(CM.fullId(S.profile) || 'this officer') : 'Make file for clerk', 'xferOut', {}, 'sm')) +
     card('Danger zone', btn('Erase all data on this phone', 'wipe', {}, 'danger'));
 }
 
 // ---- claim
 function claimView() {
   const c = cur(); if (!c) { UI.view = 'home'; return homeView(); }
-  const tabs = c.type === 'TD' ? ['Move', 'Journeys', 'Stay & local', 'Advance', 'Check & PDF'] : ['Leave', 'Members', 'Journeys', 'Advance', 'Check & PDF'];
+  const tabs = c.type === 'TD' ? ['Move', 'Journeys', 'Stay & local', 'Advance', 'Check & PDF'] : c.type === 'PD' ? ['Move', 'Journeys', 'Baggage & car', 'Advance', 'Check & PDF'] : ['Leave', 'Members', 'Journeys', 'Advance', 'Check & PDF'];
   const nav = '<nav class="tabs">' + tabs.map((t, i) => '<button class="' + (i === UI.tab ? 'on' : '') + '" data-act="tab" data-i="' + i + '">' + t + '</button>').join('') + '</nav>';
   let body = '';
   const T = UI.tab;
+  c.advReq = c.advReq || { status: 'none', reqDate: '', voucherNo: '', over: {} };
   if (c.type === 'TD') body = [tdMove, legsView, tdStay, advView, checkView][T](c);
+  else if (c.type === 'PD') body = [pdMove, legsView, pdGoods, advView, checkView][T](c);
   else body = [ltcLeave, ltcMembers, legsView, advView, checkView][T](c);
   const navBtns = '<div class="stepnav">' + (T > 0 ? btn('‹ Back', 'tab', { i: T - 1 }) : '<span></span>') + (T < tabs.length - 1 ? btn('Next ›', 'tab', { i: T + 1 }, 'primary') : '') + '</div>';
   return nav + body + navBtns + '<div id="live" class="live"></div>';
@@ -2191,8 +2640,8 @@ function tdMove(c) {
   card('Covering letter', row(fld('Letter date', 'c', 'letterDate', { type: 'date' }), fld('Ref suffix', 'c', 'refSuffix', { ph: 'Added after the prefix' })));
 }
 function legsView(c) {
-  const isLTC = c.type === 'LTC';
-  const members = isLTC ? c.ltc.members : [];
+  const isLTC = c.type === 'LTC', hasMem = c.type !== 'TD', isPD = c.type === 'PD';
+  const members = CM.claimMembers(c);
   const fam = S.profile.family || [];
   const mName = id => id === 'self' ? 'Self' : ((fam.find(f => f.id === id) || {}).name || '?');
   const ls = c.legs.map((l, i) => {
@@ -2200,14 +2649,14 @@ function legsView(c) {
     const pub = ['Air', 'Rail', 'Bus'].includes(l.mode);
     return '<section class="card leg"><h3>Leg ' + (i + 1) + ' <span class="tag">' + l.dir + '</span><span class="sp"></span>' +
       (i > 0 ? '<button class="ib s" data-act="mvLeg" data-i="' + i + '" data-d="-1">↑</button>' : '') + '<button class="ib s" data-act="dupLeg" data-i="' + i + '" title="Duplicate">⧉</button><button class="ib s" data-act="rmLeg" data-i="' + i + '">✕</button></h3>' +
-      row(fld('Direction', 'c', pre + 'dir', { type: 'select', opts: ['Onward', 'Return'] }), fld('Mode', 'c', pre + 'mode', { type: 'select', opts: CM.MODES, rr: 1 })) +
-      (isLTC ? '<div class="mem trav"><span>Who travelled on this ticket:</span>' + members.map(id => '<label class="pill"><input type="checkbox" data-act="legMem" data-i="' + i + '" data-id="' + id + '"' + (l.members.includes(id) ? ' checked' : '') + '>' + esc(mName(id)) + '</label>').join('') + '</div>' : '') +
+      row(fld(isPD ? 'Journey' : 'Direction', 'c', pre + 'dir', { type: 'select', opts: isPD ? [['Onward', 'Move: old → new duty stn'], ['AddlOut', 'Additional fare: to old stn'], ['AddlBack', 'Additional fare: back to new stn']] : ['Onward', 'Return'] }), fld('Mode', 'c', pre + 'mode', { type: 'select', opts: CM.MODES, rr: 1 })) +
+      (hasMem ? '<div class="mem trav"><span>Who travelled on this ticket:</span>' + members.map(id => '<label class="pill"><input type="checkbox" data-act="legMem" data-i="' + i + '" data-id="' + id + '"' + (l.members.includes(id) ? ' checked' : '') + '>' + esc(mName(id)) + '</label>').join('') + '</div>' : '') +
       (['Air', 'Rail', 'Bus', 'Taxi/Auto'].includes(l.mode) ? attachBox('leg:' + l.id, l.mode === 'Air' || l.mode === 'Rail' ? 'E-ticket (PDF fills the details) or photo' : 'Ticket / receipt', l.mode === 'Air' || l.mode === 'Rail' ? 'DTS, IRCTC and airline e-ticket PDFs are read automatically.' : '', i) + detectPanel(i) : '') +
       row(placeField('From', i, 'from', l), placeField('To', i, 'to', l)) +
       row(fld('Departure', 'c', pre + 'depDT', { type: 'datetime-local' }), fld('Arrival', 'c', pre + 'arrDT', { type: 'datetime-local' })) +
       row(fld('Distance (km)', 'c', pre + 'km', { type: 'number', hint: l.kmAuto && l.km ? (l.kmEst ? '⚠ Estimated from map — verify (affects RMA)' : 'Auto: air distance') : (l.fromGeo && l.toGeo ? '' : 'Pick both places from the list for auto distance') }), pub ? fld('Class', 'c', pre + 'cls', { ph: l.mode === 'Air' ? 'Economy' : l.mode === 'Rail' ? '1A / 2A' : 'AC bus' }) : '') +
       (l.mode === 'Govt Transport' || l.mode === 'Own Arrangement' ? '' : row(fld(l.mode === 'Own Vehicle' && !isLTC ? 'Actual expense (optional)' : 'Fare paid (Rs)' + (isLTC ? ' — all pax on this leg' : ''), 'c', pre + 'fare', { type: 'number' }),
-        (l.mode === 'Own Vehicle' || l.mode === 'Taxi/Auto') && !isLTC ? fld('RMA Rs/km', 'c', pre + 'rmaRate', { type: 'number', ph: String(S.settings.rates.rmaPerKm) }) : '')) +
+        (l.mode === 'Own Vehicle' || l.mode === 'Taxi/Auto') && !isLTC ? fld('RMA Rs/km', 'c', pre + 'rmaRate', { type: 'number', ph: String(RT(c).rmaPerKm) }) : '')) +
       (l.mode === 'Own Vehicle' && !isLTC ? fld('Cost of rail warrant (if stations rail-connected)', 'c', pre + 'warrantCost', { type: 'number' }) : '') +
       (pub ? row(fld('PNR', 'c', pre + 'pnr'), fld('Ticket no', 'c', pre + 'ticketNo')) +
         row(fld('Booked through', 'c', pre + 'agent', { type: 'select', opts: CM.AGENTS, rr: 1 }), fld('Booked on', 'c', pre + 'bookedOn', { type: 'datetime-local' })) +
@@ -2217,11 +2666,13 @@ function legsView(c) {
       (l.mode === 'Air' ? attachBox('bp:' + l.id, 'Boarding pass scan (optional — original still to be attached)', '') : '') +
       fld('Remarks (optional)', 'c', pre + 'remarks') + '</section>';
   }).join('');
+  if (isPD) return '<p class="small pad">One leg = one ticket. Entitlement is old duty station → new duty station by the direct route. Residence ↔ station taxi legs show nil (covered by CTG). Tick who travelled on each ticket; if family moved on another date, PCDA(O) prefers a separate claim.</p><div class="legs">' + ls + '</div>' +
+    '<div class="grid2">' + btn('+ Journey leg', 'addLeg', { d: 'Onward' }) + btn('+ Additional fare leg', 'addLeg', { d: 'AddlOut' }) + '</div>';
   return '<p class="small pad">' + (isLTC ? 'One leg = one ticket. If family members travelled on separate tickets or dates, add a leg for each ticket and tick who travelled on it. ' : '') + 'Enter legs in order, including duty station ↔ airport/station. Govt transport / own arrangement legs show nil amount.</p><div class="legs">' + ls + '</div>' +
     '<div class="grid2">' + btn('+ Onward leg', 'addLeg', { d: 'Onward' }) + btn('+ Return leg', 'addLeg', { d: 'Return' }) + '</div>';
 }
 function tdStay(c) {
-  const rates = S.settings.rates; const g = rates[CM.levelGroup(S.profile.payLevel)];
+  const rates = RT(c); const g = rates[CM.levelGroup(S.profile.payLevel)];
   const st = c.stays.map((s, i) => {
     const pre = 'stays.' + i + '.';
     return '<section class="card"><h3>Stay ' + (i + 1) + '<span class="sp"></span><button class="ib s" data-act="rmStay" data-i="' + i + '">✕</button></h3>' +
@@ -2239,9 +2690,64 @@ function tdStay(c) {
       fld('Total km (optional)', 'c', 'local.km', { type: 'number' }) + fld('Bills/vouchers attached', 'c', 'local.vouchers', { type: 'check' })) +
     card('Food lump sum (automatic)', '<div id="food"></div>');
 }
+function pdMove(c) {
+  const P = c.pd; const k = CM.calc(c, S.profile, RT(c)); const rt = RT(c);
+  return card('Posting', fld('Posting order — IHQ of MoD (Army) letter no & date', 'c', 'pd.postingOrder', { type: 'textarea', rows: 2, ph: 'Issuing branch, letter no and date' }) +
+      fld('Movement order (if any)', 'c', 'pd.moveOrder', { ph: 'Issuing HQ, letter no and date' }) +
+      row(fld('Part II order — POSOUT / SOS', 'c', 'pd.partIIout', { ph: 'Unit, order no and date' }), fld('Part II order — POSTIN / TOS', 'c', 'pd.partIIin', { ph: 'If issued' })) +
+      row(fld('Old duty station', 'c', 'pd.fromStn'), fld('New duty station', 'c', 'pd.toStn')) +
+      row(fld('Date of move (SOS from old unit)', 'c', 'pd.sosDate', { type: 'date', rr: 1, hint: 'Not the TOS date at the new unit' }), fld('Type of posting', 'c', 'pd.postingType', { type: 'select', rr: 1, opts: [['peace', 'Peace → peace'], ['toField', 'To field area (baggage to SPR / home)'], ['fromField', 'From field area to peace']] }))) +
+    ltcMembers(c) +
+    card('Composite Transfer Grant', row(fld('Basic pay on date of move (Rs)', 'c', 'pd.basicAtMove', { type: 'number', rr: 1, hint: 'Last month’s basic pay; MSP not included' }), fld('Distance between stations', 'c', 'pd.distanceCase', { type: 'select', rr: 1, opts: [['full', '20 km or more'], ['near', 'Same station / under 20 km'], ['island', 'To / from A&N or Lakshadweep']] })) +
+      (P.distanceCase === 'near' ? fld('Change of residence actually involved', 'c', 'pd.residenceChanged', { type: 'check' }) : '') +
+      fld('Spouse also in Govt service and transferred to the same place', 'c', 'pd.spouseCase', { type: 'select', rr: 1, opts: [['na', 'No / not applicable'], ['within60', 'Yes — spouse moved there within 60 days'], ['60to180', 'Yes — 60 days to 6 months apart'], ['after6m', 'Yes — more than 6 months apart']] }) +
+      fld('Transfer at own request (not in public interest)', 'c', 'pd.ownRequest', { type: 'check' }) +
+      '<div class="info">CTG: <b>Rs ' + CM.money(k.ctg) + '</b> — ' + esc(k.ctgWhy) + '. Rates period: ' + esc(rt.label) + '.</div>') +
+    card('Documents & sanctions', fld('Quarter vacation certificate from old station', 'c', 'pd.quarterVacated', { type: 'check' }) +
+      (P.postingType === 'toField' ? fld('Part II order declaring SPR', 'c', 'pd.sprPartII') : '') +
+      fld('Govt married accommodation allotment letter (if any)', 'c', 'pd.accnAllotment') +
+      fld('Stn HQ NAC / allotment (needed for additional fare legs)', 'c', 'pd.addlFareNac') +
+      fld('Sanction extending lien period (baggage / car moved after 6 months)', 'c', 'pd.lienSanction') +
+      fld('Relaxation for unauthorised booking agent — ref', 'c', 'pd.relaxRef') +
+      fld('Time-bar waiver (FR Pt I Rule 188) — ref', 'c', 'pd.waiverRef')) +
+    card('Covering letter', row(fld('Letter date', 'c', 'letterDate', { type: 'date' }), fld('Ref suffix', 'c', 'refSuffix', { ph: 'Added after the prefix' })));
+}
+function pdGoods(c) {
+  const B = c.baggage, V = c.car; const k = CM.calc(c, S.profile, RT(c)); const rt = RT(c);
+  return card('Household goods (personal effects)', fld('Moved by', 'c', 'baggage.mode', { type: 'select', rr: 1, opts: [['road', 'Road (truck / packers & movers)'], ['rail', 'Goods train'], ['none', 'Not claimed in this bill']] }) +
+      (B.mode === 'none' ? '' :
+      row(fld('Weight (kg) as per invoice', 'c', 'baggage.weight', { type: 'number', rr: 1, hint: 'Entitlement 6,000 kg' }), fld('Distance (km)', 'c', 'baggage.km', { type: 'number', rr: 1 })) +
+      row(fld('Bill amount (Rs)', 'c', 'baggage.bill', { type: 'number', rr: 1 }), fld('Transporter', 'c', 'baggage.transporter')) +
+      row(fld('Bill / consignment note no', 'c', 'baggage.billNo'), fld('Bill date', 'c', 'baggage.billDate', { type: 'date' })) +
+      row(fld('Truck no', 'c', 'baggage.truckNo'), fld('Delivered at new station on', 'c', 'baggage.deliveredOn', { type: 'date', hint: '60-day limit counts from delivery' })) +
+      '<div class="info">Admissible: <b>Rs ' + CM.money(k.bag.adm) + '</b>' + (k.bag.basis ? ' — ' + esc(k.bag.basis) : '') + '</div>' +
+      attachBox('pd:bagbill', 'Invoice / consignment note + cash receipt', 'Weight must be shown on the invoice.') + (B.mode === 'road' ? attachBox('pd:bagtruck', 'Truck documents (permit, RC, fitness, PUC, insurance, DL)', '') : ''))) +
+    card('Private vehicle', fld('Conveyance of vehicle', 'c', 'car.mode', { type: 'select', rr: 1, opts: [['none', 'Not claimed'], ['truck', 'Loaded on truck / car carrier'], ['own', 'Driven by road (own propulsion)'], ['rail', 'By train']] }) +
+      (V.mode === 'none' ? '' :
+      row(fld('Vehicle', 'c', 'car.veh', { type: 'select', opts: ['Car', 'Motor cycle', 'Scooter'] }), fld('Registration no', 'c', 'car.regNo')) +
+      row(V.mode === 'truck' ? fld('Unladen weight as per RC (kg)', 'c', 'car.weightKg', { type: 'number', rr: 1 }) : (V.mode === 'own' ? fld('Taxi rate Rs/km at starting stn', 'c', 'car.rmaRate', { type: 'number', rr: 1, ph: String(rt.rmaPerKm) }) : ''), fld('Distance (km)', 'c', 'car.km', { type: 'number', rr: 1 })) +
+      row(fld(V.mode === 'own' ? 'Actual expense (optional)' : 'Bill amount (Rs)', 'c', 'car.bill', { type: 'number', rr: 1 }), fld('Transporter', 'c', 'car.transporter')) +
+      (V.mode !== 'own' ? row(fld('Consignment note / bill no', 'c', 'car.billNo'), fld('Bill date', 'c', 'car.billDate', { type: 'date' })) : '') +
+      fld('Delivered / reached new station on', 'c', 'car.deliveredOn', { type: 'date' }) +
+      fld('Registered in my own name (not spouse / parents)', 'c', 'car.rcInOwnName', { type: 'check' }) + fld('Owned at old station before the move', 'c', 'car.ownedBeforeMove', { type: 'check' }) +
+      '<div class="info">Admissible: <b>Rs ' + CM.money(k.car.adm) + '</b>' + (k.car.basis ? ' — ' + esc(k.car.basis) : '') + '</div>' +
+      (V.mode !== 'own' ? attachBox('pd:carbill', 'Consignment note + cash receipt', '') : '') + (V.mode === 'truck' ? attachBox('pd:cartruck', 'Truck documents', '') : '') + attachBox('pd:rc', 'RC, insurance and driving licence', '')));
+}
+function advReqCard(c) {
+  const R = c.advReq; R.over = R.over || {}; const a = CM.advanceEstimate(c, S.profile, RT(c));
+  const chk = CM.advanceChecks(c, S.profile, RT(c), myClaims(), new Date());
+  const rows = a.items.map(x => '<tr><td>' + esc(x.label) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</td><td class="num">' + CM.money(x.est) + '</td><td><input class="ainp" type="number" inputmode="decimal" data-rr="1" data-r="c" data-b="advReq.over.' + x.k + '" placeholder="' + Math.round(x.est) + '" value="' + esc(R.over[x.k] === undefined ? '' : R.over[x.k]) + '"></td></tr>').join('');
+  const st = R.status;
+  return card('Request an advance', '<p class="small">Estimated from what you have entered so far. Type a lower figure to ask for less — the advance must not exceed your entitlement. DTS tickets are left out (they already count as an advance).</p>' +
+    '<table class="t adv"><tr><th>Item</th><th>Entitled (est)</th><th>Ask for</th></tr>' + rows + '<tr><th>Total</th><th class="num">' + CM.money(a.est) + '</th><th class="num">Rs ' + CM.money(a.total) + '</th></tr></table>' +
+    row(fld('Requisition date', 'c', 'advReq.reqDate', { type: 'date' }), fld('Voucher no (if known)', 'c', 'advReq.voucherNo')) +
+    (chk.length ? '<ul class="checks">' + chk.map(x => '<li class="' + x.level[0] + '">' + esc(x.msg) + '</li>').join('') + '</ul>' : '') +
+    '<div class="grid2">' + btn('📄 Requisition PDF', 'advPdf', {}, 'primary') + (st === 'received' ? btn('✓ Received', 'noop', {}, 'disabled') : btn('Mark advance received', 'advRecv')) + '</div><div id="advout"></div>' +
+    '<p class="small">Status: <b>' + ({ none: 'Not requested', requested: 'Requested', received: 'Received — carried into the claim' }[st] || st) + '</b></p>');
+}
 function advView(c) {
-  return card('Lost original document?', fld('Describe the lost document(s) — adds Lost Voucher Certificate (Rule 43 FR II) for CO', 'c', 'lostDocs', { ph: 'Which document, its no and date' })) +
-    (c.type === 'LTC' ? card('Time bar', fld('Time-bar sanction ref (if claim is late)', 'c', 'ltc.waiverRef')) : '') + card('Advance drawn (other than DTS tickets)', row(fld('Amount (Rs)', 'c', 'advance.amount', { type: 'number' }), fld('Date drawn', 'c', 'advance.date', { type: 'date' })) + fld('Drawn from', 'c', 'advance.src')) +
+  return advReqCard(c) + card('Lost original document?', fld('Describe the lost document(s) — adds Lost Voucher Certificate (Rule 43 FR II) for CO', 'c', 'lostDocs', { ph: 'Which document, its no and date' })) +
+    (c.type === 'LTC' ? card('Time bar', fld('Time-bar sanction ref (if claim is late)', 'c', 'ltc.waiverRef')) : '') + card('Advance received (other than DTS tickets)', row(fld('Amount (Rs)', 'c', 'advance.amount', { type: 'number' }), fld('Date drawn', 'c', 'advance.date', { type: 'date' })) + fld('Drawn from', 'c', 'advance.src')) +
     '<div class="info">DTS tickets are added to the claim total and then deducted as advance automatically (handbook Para 142 / checklist item 8).</div>' +
     (c.type === 'LTC' ? card('Covering letter', row(fld('Letter date', 'c', 'letterDate', { type: 'date' }), fld('Ref suffix', 'c', 'refSuffix'))) : '');
 }
@@ -2261,33 +2767,64 @@ function ltcLeave(c) {
 function ltcMembers(c) {
   const fam = S.profile.family || [];
   const opts = [{ id: 'self', name: CM.fullId(S.profile) || 'Self', rel: 'Self' }].concat(fam);
-  return card('Who is this LTC claimed for?', opts.map(f => '<label class="chk"><input type="checkbox" data-act="ltcMem" data-id="' + f.id + '"' + (c.ltc.members.includes(f.id) ? ' checked' : '') + '><span>' + esc(f.name || '(no name)') + ' <small>' + esc(f.rel) + (f.dob ? ', ' + CM.ageText(f.dob) : '') + '</small></span></label>').join('') +
+  const mem = CM.claimMembers(c);
+  return card(c.type === 'PD' ? 'Who moved on this posting (fares claimed)?' : 'Who is this LTC claimed for?', opts.map(f => '<label class="chk"><input type="checkbox" data-act="ltcMem" data-id="' + f.id + '"' + (mem.includes(f.id) ? ' checked' : '') + '><span>' + esc(f.name || '(no name)') + ' <small>' + esc(f.rel) + (f.dob ? ', ' + CM.ageText(f.dob) : '') + '</small></span></label>').join('') +
     (fam.length ? '' : '<p class="small">Add family members in Profile → Family.</p>') + btn('Edit family in profile', 'goProf', { i: 2 }, 'sm'));
 }
 function checkView(c) {
-  const res = CM.checks(c, S.profile, S.settings.rates, myClaims(), new Date());
+  const res = CM.checks(c, S.profile, RT(c), myClaims(), new Date());
   const errs = res.filter(x => x.level === 'error'), warns = res.filter(x => x.level === 'warn'), infos = res.filter(x => x.level === 'info');
   const li = (arr, cls) => arr.map(x => '<li class="' + cls + '">' + esc(x.msg) + '</li>').join('');
-  const encl = CM.enclosures(c, S.profile, S.settings.rates);
+  const encl = CM.enclosures(c, S.profile, RT(c));
   return card('Checks', (res.length ? '<ul class="checks">' + li(errs, 'e') + li(warns, 'w') + li(infos, 'i') + '</ul>' : '<p class="ok">All checks passed.</p>') +
     (errs.length ? '<p class="small">Fix the red items, or generate a <b>draft</b> PDF marked "DRAFT" to review.</p>' : '')) +
     card('Enclosures — in PDF order', '<p class="small">Upload a scan/PDF against any item and it goes into the PDF at that position. Items without an upload get a "paste here" page.</p><ol class="encl">' + encl.map(e => '<li>' + (e.kind === 'gen' ? '<div class="eh">' + esc(e.title) + ' <span class="tag">auto-printed</span></div>' : attachBox(e.key, esc(e.title) + (e.orig ? ' <span class="tag o">original</span>' : ''), '')) + '</li>').join('') + '</ol>') +
-    card('Status', fld('Status', 'c', 'status', { type: 'select', opts: ['Draft', 'Generated', 'Sent', 'Passed', 'Returned'] })) +
+    trackCard(c) +
     '<div class="grid2">' + (errs.length ? btn('Draft PDF', 'pdf', { draft: 1 }) + btn('Final PDF (locked)', 'noop', {}, 'disabled') : btn('Generate PDF', 'pdf', {}, 'primary big')) + '</div>' +
     '<div id="pdfout"></div>' + btn('Duplicate this claim', 'dupClaim', {}, 'sm') + ' ' + btn('Delete claim', 'delClaim', {}, 'sm danger');
+}
+function trackCard(c) {
+  const T = c.track = c.track || {}; const st = c.status || 'Draft'; const D = CM.claimDue(c);
+  let net = 0; try { net = CM.calc(c, S.profile, RT(c)).net; } catch (e) { }
+  const al = CM.claimAlerts(c, new Date());
+  const sent = !['Draft', 'Generated'].includes(st);
+  const diff = CM.num(T.passedAmt) > 0 ? net - CM.num(T.passedAmt) : 0;
+  return card('Tracking', (D && !sent ? '<div class="info">Must reach PCDA(O) by <b>' + CM.fD(CM.dayKey(D.due), true) + '</b> — ' + esc(D.basis) + '.</div>' : '') +
+    fld('Status', 'c', 'status', { type: 'select', rr: 1, opts: CM.STATUSES }) +
+    (sent ? row(fld('Posted on', 'c', 'track.sentDate', { type: 'date' }), fld('Sent by', 'c', 'track.sentBy', { type: 'select', opts: ['Regd post', 'Speed post', 'By hand', 'Through unit dak'] })) +
+      row(fld('Postal receipt / dak no', 'c', 'track.postNo'), fld('PCDA(O) claim / bill ref', 'c', 'track.pcdaRef')) : '') +
+    (st === 'Objection' || st === 'Returned' ? row(fld(st === 'Returned' ? 'Returned on' : 'Objection date', 'c', 'track.objDate', { type: 'date' }), fld('Reply / resubmitted on', 'c', 'track.replyDate', { type: 'date' })) +
+      fld('What PCDA(O) asked for', 'c', 'track.objText', { type: 'textarea', rows: 2 }) : '') +
+    (st === 'Passed' || st === 'Part passed' ? row(fld('Passed on', 'c', 'track.passedDate', { type: 'date' }), fld('Amount passed (Rs)', 'c', 'track.passedAmt', { type: 'number', rr: 1 })) +
+      (diff > 0.5 ? '<div class="banner warn">Rs ' + CM.money(diff) + ' less than claimed (Rs ' + CM.money(net) + '). Check the part-passing reason on the PCDA(O) intimation; you can claim the balance with supporting documents.</div>' : '') : '') +
+    fld('Notes', 'c', 'track.notes', { type: 'textarea', rows: 2 }) +
+    (al.length ? '<ul class="checks">' + al.map(x => '<li class="' + x.level + '">' + esc(x.msg) + '</li>').join('') + '</ul>' : ''));
+}
+function attnCard() {
+  const cl = S.settings.multi ? S.claims : myClaims(); const al = CM.trackerAlerts(cl, new Date());
+  if (!al.length) return '';
+  const offName = c => { const o = S.officers.find(x => x.id === c.officerId); return o ? CM.fullId(o) : ''; };
+  return '<section class="card attn"><h3>Needs attention <span class="cnt">' + al.length + '</span></h3>' + al.map(x => { const c = S.claims.find(k => k.id === x.id);
+    return '<button class="att ' + x.level + '" data-act="openTrack" data-id="' + x.id + '"><i></i><div><b>' + esc(claimName(c)) + (S.settings.multi ? ' · ' + esc(offName(c)) : '') + '</b><small>' + esc(x.msg) + '</small></div></button>'; }).join('') + '</section>';
+}
+function dueChip(c) {
+  if (!['Draft', 'Generated', 'Returned'].includes(c.status || 'Draft')) return '';
+  const D = CM.claimDue(c); if (!D) return '';
+  const left = Math.round((D.due - new Date(new Date().toDateString())) / 864e5);
+  return '<span class="due ' + (left < 0 ? 'e' : left <= 15 ? 'w' : '') + '">' + (left < 0 ? 'Overdue' : 'Due ' + CM.fD(CM.dayKey(D.due), true).slice(0, 6)) + '</span>';
 }
 function updateLive() {
   const el = document.getElementById('live'); const c = cur();
   if (el && c) {
     try {
-      const k = CM.calc(c, S.profile, S.settings.rates);
-      const n = CM.checks(c, S.profile, S.settings.rates, myClaims(), new Date()).filter(x => x.level === 'error').length;
+      const k = CM.calc(c, S.profile, RT(c));
+      const n = CM.checks(c, S.profile, RT(c), myClaims(), new Date()).filter(x => x.level === 'error').length;
       el.innerHTML = '<div><small>Admissible</small><b>Rs ' + CM.money(k.rounded) + '</b></div><div><small>Less adv/DTS</small><b>Rs ' + CM.money(k.dts + k.adv + (k.ration || 0)) + '</b></div><div><small>' + (k.net >= 0 ? 'Net payable' : 'Recoverable') + '</small><b class="' + (k.net < 0 ? 'neg' : '') + '">Rs ' + CM.money(Math.abs(k.net)) + '</b></div><div class="' + (n ? 'bad' : 'good') + '">' + (n ? n + ' issue' + (n > 1 ? 's' : '') : '✓') + '</div>';
     } catch (e) { el.textContent = ''; }
   }
   const fe = document.getElementById('food');
   if (fe && c && c.type === 'TD') {
-    const f = CM.tdFood(c, S.settings.rates, S.profile.payLevel);
+    const f = CM.tdFood(c, RT(c), S.profile.payLevel);
     fe.innerHTML = f.days.length ? '<table class="t"><tr><th>Date</th><th>Hrs away</th><th>%</th><th>Rs</th></tr>' + f.days.map(d => '<tr><td>' + CM.fD(d.date) + '</td><td>' + d.hrs + '</td><td>' + (d.onCL ? 'CL' : d.pct + '%') + '</td><td>' + CM.money(d.amt) + '</td></tr>').join('') + '<tr><th colspan="3">Total</th><th>' + CM.money(f.total) + '</th></tr></table>' : '<p class="small">Enter journey legs with times — computed per calendar day (<6h 30%, 6–12h 70%, >12h 100%).</p>';
   }
 }
@@ -2356,12 +2893,12 @@ function applyTicket(i, all) {
   const last = c.legs[i + n - 1];
   if (dsTo && last.to && last.to !== dsTo.name) c.legs.splice(i + n, 0, conn(last.to, last.toGeo, dsTo.name, dsTo.geo, last.arrDT));
   if (dsFrom && L0.from && L0.from !== dsFrom.name) c.legs.splice(i, 0, conn(dsFrom.name, dsFrom.geo, L0.from, L0.fromGeo, ''));
-  if (c.type === 'LTC' && t.pax && t.pax.length) {
+  if (c.type !== 'TD' && t.pax && t.pax.length) {
     const fam = S.profile.family || [];
     const first = x => String(x || '').toLowerCase().replace(/^(mr|mrs|ms|miss|master|mstr|dr)\.?\s+/, '').split(/\s+/)[0];
     const ids = [];
     t.pax.forEach(px => { const fp = first(px); if (fp && first(S.profile.name) === fp) ids.push('self'); else { const f = fam.find(m => first(m.name) === fp); if (f) ids.push(f.id); } });
-    if (ids.length) for (let k = 0; k < (all ? segs.length : 1); k++) { const l = c.legs.find(x => x === L0) ? c.legs[c.legs.indexOf(L0) + k] : null; if (l) l.members = ids.filter(id => c.ltc.members.includes(id)); }
+    if (ids.length) for (let k = 0; k < (all ? segs.length : 1); k++) { const l = c.legs.find(x => x === L0) ? c.legs[c.legs.indexOf(L0) + k] : null; if (l) l.members = ids.filter(id => CM.claimMembers(c).includes(id)); }
   }
   UI.detect = null; touch();
 }
@@ -2381,20 +2918,37 @@ function placeField(label, i, f, l) {
 }
 
 // ------------------------------------------------------------ PDF delivery
+function deliverPDF(doc, name, out, note) {
+  const blob = doc.output('blob'); const url = URL.createObjectURL(blob);
+  out.innerHTML = '<div class="card ok"><b>' + esc(note) + ' — ' + doc.getNumberOfPages() + ' page' + (doc.getNumberOfPages() > 1 ? 's' : '') + '.</b><div class="grid2"><a class="btn primary" href="' + url + '" download="' + esc(name) + '">Download</a><a class="btn" href="' + url + '" target="_blank" rel="noopener">Open</a></div>' +
+    (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'application/pdf' })] }) ? '<button class="btn wide" id="shareAdv">Share / Print…</button>' : '') + '</div>';
+  const sb = document.getElementById('shareAdv'); if (sb) sb.onclick = () => navigator.share({ files: [new File([blob], name, { type: 'application/pdf' })], title: name }).catch(() => { });
+}
+async function makeAdvPDF() {
+  const c = cur(); const out = document.getElementById('advout');
+  try {
+    if (!c.advReq.reqDate) c.advReq.reqDate = CM.dayKey(new Date());
+    const doc = CM.buildAdvancePDF(window.jspdf.jsPDF, c, S.profile, RT(c), { credit: S.settings.credit !== false });
+    if (c.advReq.status === 'none') c.advReq.status = 'requested';
+    touch();
+    deliverPDF(doc, ('Advance requisition ' + claimName(c)).replace(/[^\w\- ()]/g, '').replace(/\s+/g, '_') + '.pdf', out, 'Requisition ready');
+  } catch (e) { out.innerHTML = '<div class="banner err">PDF failed: ' + esc(e.message) + '</div>'; console.error(e); }
+}
 async function makePDF(draft) {
   const c = cur(); const out = document.getElementById('pdfout');
   try {
     out.innerHTML = '<div class="card"><b>Building PDF…</b></div>';
     const files = {};
-    for (const e of CM.enclosures(c, S.profile, S.settings.rates)) for (const fid of e.files || []) { if (!files[fid]) { try { const fl = await getFile(fid); const kp = ((c.fmeta || {})[fid] || {}).keep; if (fl && kp) fl.pages = fl.pages.filter((_, k) => kp.includes(k)); files[fid] = fl; } catch (err) { } } }
-    const doc = CM.buildPDF(window.jspdf.jsPDF, c, S.profile, S.settings.rates, { checklist: S.settings.checklist !== false, credit: S.settings.credit !== false, files });
+    for (const e of CM.enclosures(c, S.profile, RT(c))) for (const fid of e.files || []) { if (!files[fid]) { try { const fl = await getFile(fid); const kp = ((c.fmeta || {})[fid] || {}).keep; if (fl && kp) fl.pages = fl.pages.filter((_, k) => kp.includes(k)); files[fid] = fl; } catch (err) { } } }
+    const doc = CM.buildPDF(window.jspdf.jsPDF, c, S.profile, RT(c), { checklist: S.settings.checklist !== false, credit: S.settings.credit !== false, files });
     if (draft) { const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setTextColor(200, 0, 0); doc.setFontSize(40); const w = doc.internal.pageSize.getWidth(), h = doc.internal.pageSize.getHeight(); doc.text('DRAFT', w / 2, h / 2, { align: 'center', angle: 30 }); doc.setTextColor(0); } }
     const blob = doc.output('blob');
     const name = (claimName(c) + (draft ? ' DRAFT' : '')).replace(/[^\w\- ()]/g, '').replace(/\s+/g, '_') + '.pdf';
     const url = URL.createObjectURL(blob);
     if (!draft && c.status === 'Draft') { c.status = 'Generated'; c.updated = new Date().toISOString(); save(); }
     out.innerHTML = '<div class="card ok"><b>PDF ready — ' + doc.getNumberOfPages() + ' pages.</b><div class="grid2"><a class="btn primary" href="' + url + '" download="' + esc(name) + '">Download</a><a class="btn" href="' + url + '" target="_blank" rel="noopener">Open</a></div>' +
-      (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'application/pdf' })] }) ? '<button class="btn wide" id="shareBtn">Share / Print…</button>' : '') + '<p class="small">Print, sign where marked, get it countersigned, paste originals on the Encl pages, and post Regd to PCDA(O) Pune.</p></div>';
+      (navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'application/pdf' })] }) ? '<button class="btn wide" id="shareBtn">Share / Print…</button>' : '') + '<p class="small">Print, sign where marked, get it countersigned, paste originals on the Encl pages, and post Regd to PCDA(O) Pune. After posting, set Status to <b>Sent</b> below.</p></div>' +
+      (!draft && needBackup() ? '<div class="banner warn nag"><div><b>This claim exists only on this ' + (DESK ? 'PC' : 'phone') + '.</b><br>Back up now so a lost or reset device doesn’t lose it.</div>' + btn('Back up', 'exportBak', {}, 'sm primary') + '</div>' : '');
     const sb = document.getElementById('shareBtn'); if (sb) sb.onclick = () => navigator.share({ files: [new File([blob], name, { type: 'application/pdf' })], title: name }).catch(() => { });
   } catch (e) { out.innerHTML = '<div class="banner err">PDF failed: ' + esc(e.message) + '</div>'; console.error(e); }
 }
@@ -2444,6 +2998,7 @@ function onInput(e) {
   if (t.dataset.r === 's' && t.type === 'number') setP(o, t.dataset.b, v === '' ? '' : CM.num(v));
   touch();
   { const mk = /^legs\.(\d+)\.(km|mode)$/.exec(t.dataset.b); if (mk && t.dataset.r === 'c') { const l = cur().legs[+mk[1]]; if (mk[2] === 'km') { l.kmAuto = false; l.kmEst = false; } else if (l.kmAuto || !l.km) { l.km = ''; l.kmAuto = true; autoKm(l); } } }
+  if (t.dataset.r === 'c' && t.dataset.b === 'status') { const c = cur(); c.track = c.track || {}; if (v === 'Sent' && !c.track.sentDate) c.track.sentDate = CM.dayKey(new Date()); if ((v === 'Objection' || v === 'Returned') && !c.track.objDate) c.track.objDate = CM.dayKey(new Date()); if (v === 'Sent' && needBackup()) UI.toast = 'Marked as sent. Back up now so this record survives a lost phone (Settings → Backup).'; }
   if (t.dataset.b === 'rank') { const r = CM.RANKS.find(x => x[0] === v); if (r) S.profile.payLevel = r[1]; }
   if (e.type === 'change' && (t.dataset.rr || t.type === 'checkbox' || t.tagName === 'SELECT')) render(); else updateLive();
 }
@@ -2469,6 +3024,14 @@ document.addEventListener('change', e => {
       catch (err) { alert('Not a ClaimManager backup file.'); }
     }; fr.readAsText(t.files[0]); return;
   }
+  if (t.id === 'mergeFile' && t.files && t.files[0]) {
+    const fr = new FileReader(); fr.onload = async () => {
+      let v; try { v = JSON.parse(fr.result); if (!/^claim-ma(ker|nager)$/.test(v.app) || !v.ct) throw 0; } catch (err) { alert('Not a ClaimManager file.'); return; }
+      const code = prompt(v.kind === 'transfer' ? 'Enter the 6-digit transfer code you were given' : 'Enter the PIN this backup was made with'); if (!code) return;
+      UI.toast = 'Adding claims…'; render();
+      try { UI.toast = await mergeRaw(fr.result, code.replace(/\s/g, '')); } catch (err) { UI.toast = null; alert('Wrong code / PIN for this file.'); }
+      render(); }; fr.readAsText(t.files[0]); t.value = ''; return;
+  }
   if (t.id === 'xlsFile' && t.files && t.files[0]) {
     const fr = new FileReader(); fr.onload = () => {
       try { const wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: true }); const ws = wb.Sheets[wb.SheetNames[0]];
@@ -2479,7 +3042,7 @@ document.addEventListener('change', e => {
   }
   if (t.dataset && t.dataset.attach && t.files && t.files.length) { handleUpload(t.dataset.attach, t.files, t.dataset.leg); t.value = ''; return; }
   if (t.dataset && t.dataset.act === 'legMem') { const l = cur().legs[+t.dataset.i]; const id = t.dataset.id; l.members = t.checked ? l.members.concat(id) : l.members.filter(x => x !== id); touch(); updateLive(); return; }
-  if (t.dataset && t.dataset.act === 'ltcMem') { const L = cur().ltc; const id = t.dataset.id; L.members = t.checked ? L.members.concat(id) : L.members.filter(x => x !== id); cur().legs.forEach(l => { l.members = t.checked ? Array.from(new Set(l.members.concat(id))) : l.members.filter(x => x !== id); }); touch(); render(); return; }
+  if (t.dataset && t.dataset.act === 'ltcMem') { const L = cur().ltc || cur().pd; const id = t.dataset.id; L.members = t.checked ? L.members.concat(id) : L.members.filter(x => x !== id); cur().legs.forEach(l => { l.members = t.checked ? Array.from(new Set(l.members.concat(id))) : l.members.filter(x => x !== id); }); touch(); render(); return; }
   onInput(e);
 });
 document.addEventListener('keydown', e => {
@@ -2502,10 +3065,11 @@ document.addEventListener('click', async e => {
     case 'goProf': UI.view = 'profile'; UI.profTab = +d.i; break;
     case 'ptab': UI.profTab = +d.i; break;
     case 'tab': UI.tab = +d.i; break;
-    case 'newClaim': { const n = d.t === 'TD' ? CM.newTD(S.profile) : CM.newLTC(S.profile); n.officerId = S.activeId; n.docs = {}; n.fmeta = {};
-      if (S.profile.dutyStn) { const pl = placeByName(S.profile.dutyStn); const lab = S.profile.dutyStn + ' (Duty Stn)'; n.legs[0].from = lab; n.legs[n.legs.length - 1].to = lab; if (pl) { n.legs[0].fromGeo = n.legs[n.legs.length - 1].toGeo = [pl.la, pl.lo]; } n.legs[0].mode = n.legs[n.legs.length - 1].mode = 'Taxi/Auto'; } S.claims.push(n); UI.claimId = n.id; UI.view = 'claim'; UI.tab = 0; save(); break; }
+    case 'newClaim': { const n = d.t === 'TD' ? CM.newTD(S.profile) : d.t === 'PD' ? CM.newPD(S.profile) : CM.newLTC(S.profile); n.officerId = S.activeId; n.docs = {}; n.fmeta = {};
+      if (S.profile.dutyStn && d.t !== 'PD') { const pl = placeByName(S.profile.dutyStn); const lab = S.profile.dutyStn + ' (Duty Stn)'; n.legs[0].from = lab; n.legs[n.legs.length - 1].to = lab; if (pl) { n.legs[0].fromGeo = n.legs[n.legs.length - 1].toGeo = [pl.la, pl.lo]; } n.legs[0].mode = n.legs[n.legs.length - 1].mode = 'Taxi/Auto'; } S.claims.push(n); UI.claimId = n.id; UI.view = 'claim'; UI.tab = 0; save(); break; }
     case 'open': UI.claimId = d.id; UI.view = 'claim'; UI.tab = 0; break;
-    case 'addLeg': c.legs.push(Object.assign(CM.newLeg(d.d), { members: c.type === 'LTC' ? c.ltc.members.slice() : [] })); touch(); break;
+    case 'openTrack': { const k = S.claims.find(x => x.id === d.id); if (!k) break; if (k.officerId !== S.activeId) setActive(k.officerId); UI.claimId = d.id; UI.view = 'claim'; UI.tab = 4; break; }
+    case 'addLeg': c.legs.push(Object.assign(CM.newLeg(d.d), { members: c.type === 'TD' ? [] : CM.claimMembers(c).slice() })); touch(); break;
     case 'rmLeg': if (confirm('Remove this leg?')) { c.legs.splice(+d.i, 1); touch(); } break;
     case 'dupLeg': { const l = JSON.parse(JSON.stringify(c.legs[+d.i])); l.id = CM.uid(); c.legs.splice(+d.i + 1, 0, l); touch(); break; }
     case 'mvLeg': { const i = +d.i; const [l] = c.legs.splice(i, 1); c.legs.splice(i - 1, 0, l); touch(); break; }
@@ -2516,6 +3080,11 @@ document.addEventListener('click', async e => {
     case 'addHist': S.profile.ltcHistory.push({ year: String(new Date().getFullYear() - 1), rule: '177A', from: '', to: '' }); save(); break;
     case 'rmHist': S.profile.ltcHistory.splice(+d.i, 1); save(); break;
     case 'pdf': return makePDF(!!d.draft);
+    case 'advPdf': return makeAdvPDF();
+    case 'advRecv': { const a = CM.advanceEstimate(c, S.profile, RT(c)); c.advReq.status = 'received'; if (!CM.num(c.advance.amount)) c.advance.amount = String(a.total); if (!c.advance.date) c.advance.date = c.advReq.reqDate || CM.dayKey(new Date()); touch(); UI.toast = 'Advance of Rs ' + CM.money(CM.num(c.advance.amount)) + ' recorded — it will be deducted in the final claim.'; break; }
+    case 'rsToggle': UI.rsOpen = UI.rsOpen === +d.i ? null : +d.i; break;
+    case 'rsAdd': { const sets = S.settings.rateSets; const last = JSON.parse(JSON.stringify(sets[sets.length - 1])); last.from = CM.dayKey(new Date()); last.label = 'New rates'; sets.push(last); UI.rsOpen = sets.length - 1; save(); break; }
+    case 'rsDel': if (confirm('Delete this rate period? Claims in it will use the previous period.')) { S.settings.rateSets.splice(+d.i, 1); UI.rsOpen = null; save(); } break;
     case 'pickOff': setActive(d.id); UI.view = 'home'; save(); break;
     case 'addOff': { const o = Object.assign(CM.newProfile(), { id: CM.uid() }); const ud = S.settings.unitDefaults || {}; UNIT_KEYS.forEach(k => { if (ud[k]) o[k] = ud[k]; }); S.officers.push(o); setActive(o.id); UI.view = 'profile'; UI.profTab = 0; save(); break; }
     case 'delOff': if (S.officers.length > 1 && confirm('Delete this officer and all their claims?')) { const id = S.activeId; S.claims.filter(c => c.officerId === id).forEach(c => dropFiles(claimFileIds(c))); S.officers = S.officers.filter(o => o.id !== id); S.claims = S.claims.filter(c => c.officerId !== id); setActive(S.officers[0].id); UI.view = 'officers'; save(); } break;
@@ -2545,7 +3114,13 @@ document.addEventListener('click', async e => {
     case 'dupClaim': { const n = JSON.parse(JSON.stringify(c)); n.id = CM.uid(); n.status = 'Draft'; n.created = n.updated = new Date().toISOString(); n.docs = {}; n.fmeta = {}; n.legs.forEach(l => { l.depDT = l.arrDT = l.bookedOn = ''; l.pnr = l.ticketNo = ''; }); (n.stays || []).forEach(s => { s.checkIn = s.checkOut = s.billNo = s.billDate = ''; }); S.claims.push(n); UI.claimId = n.id; UI.tab = 0; save(); alert('Duplicated — dates, PNRs and bill numbers cleared.'); break; }
     case 'delClaim': if (confirm('Delete this claim permanently?')) { dropFiles(claimFileIds(c)); S.claims = S.claims.filter(x => x.id !== c.id); UI.view = 'home'; save(); } break;
     case 'restoreStart': { const f = document.getElementById('restoreFile'); if (f) f.click(); return; }
-    case 'exportBak': { S.settings.lastBackup = new Date().toISOString(); clearTimeout(saveTimer); const raw = await encryptState(); sSet(raw); const v = JSON.parse(raw); const all = await idbAll(); v.files = {}; Object.entries(all).forEach(([id, r]) => { v.files[id] = { iv: b64big(r.iv), ct: b64big(r.ct) }; }); const blob = new Blob([JSON.stringify(v)], { type: 'application/json' }); const u = URL.createObjectURL(blob); const an = document.createElement('a'); an.href = u; an.download = 'claimmanager-backup-' + CM.dayKey(new Date()) + '.json'; document.body.appendChild(an); an.click(); an.remove(); return; }
+    case 'exportBak': UI.toast = 'Preparing backup…'; render(); await makeBackup(); UI.toast = null; if (DESK) { const an = document.createElement('a'); an.href = UI.bak.url; an.download = UI.bak.name; document.body.appendChild(an); an.click(); an.remove(); S.settings.lastBackup = new Date().toISOString(); save(); UI.bak.done = 'Saved to your Downloads folder.'; } break;
+    case 'bakShare': { const B = UI.bak; navigator.share({ files: [new File([B.blob], B.name, { type: 'application/json' })], title: B.name }).then(() => { if (B.kind === 'full') { S.settings.lastBackup = new Date().toISOString(); save(); } B.done = 'File saved / shared.'; render(); }).catch(() => { }); return; }
+    case 'bakDl': { const B = UI.bak; if (B.kind === 'full') { S.settings.lastBackup = new Date().toISOString(); save(); } B.done = 'Downloaded — on iPhone it is in Files → Downloads.'; setTimeout(render, 50); return; }
+    case 'bakClose': UI.bak = null; break;
+    case 'xferOut': UI.toast = 'Preparing file…'; render(); await makeTransfer([S.activeId]); UI.toast = null; break;
+    case 'mergeStart': { const f = document.getElementById('mergeFile'); if (f) f.click(); return; }
+    case 'iosAnyway': UI.iosAnyway = true; break;
     case 'changePin': UI.pendingState = S; UI.oldKey = KEY; KEY = null; S = null; UI.view = 'lock'; UI.pinStage = 'new'; UI.msg = 'Choose a new PIN'; break;
     case 'wipe': if (confirm('Erase ALL claims and profile from this phone? Export a backup first if you need it.') && confirm('Really erase everything?')) { sDel(); idbClear().catch(() => { }); KEY = null; S = null; UI.view = 'lock'; UI.pinStage = 'new'; } break;
     default: return;
