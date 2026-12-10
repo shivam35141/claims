@@ -229,6 +229,33 @@ body.desk .stepnav{max-width:none}
 .aip{white-space:pre-wrap;font-size:11.5px;max-height:200px;overflow:auto;background:var(--fill);padding:8px;border-radius:8px}
 body.desk .rsearch{top:8px}
 .card.risk{border:1.5px solid color-mix(in srgb,var(--acc) 55%,var(--card));background:color-mix(in srgb,var(--acc) 8%,var(--card))}.card.risk h3,.card.risk .chk span{color:var(--ink)}.card.risk .chk span{font-size:14px;line-height:1.4}
+.hh h1{font-size:19px}.hh h1 span{color:var(--pri)}
+.avb{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#5b7cfa,#2238a8);color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px color-mix(in srgb,var(--pri) 40%,transparent)}
+.av.big{width:52px;height:52px;font-size:19px}
+.hello{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2238a8,#3355e0 55%,#5b7cfa);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 12px 30px rgba(34,56,168,.28)}
+.hello .av{box-shadow:0 0 0 2px rgba(255,255,255,.5);background:rgba(255,255,255,.18)}
+.hello div{flex:1;min-width:0}.hello small{opacity:.8;font-size:12.5px}.hello b{display:block;font-size:18px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hello span:not(.av){display:block;opacity:.8;font-size:12.5px}
+.hello i,.todo i,.alertrow i,.ctile i{font-style:normal;font-size:22px;opacity:.6}
+.todo,.alertrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--warn) 12%,var(--card));border-radius:14px;padding:10px 14px;margin:0 0 8px}
+.todo span{font-size:20px}.todo div,.alertrow div{flex:1;min-width:0}.todo b,.alertrow b{display:block;font-size:14px}.todo small,.alertrow small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo.hard{background:color-mix(in srgb,var(--err) 14%,var(--card))}
+.alertrow{background:var(--card);box-shadow:var(--sh)}.alertrow .cnt{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:13px}.alertrow.u .cnt{background:var(--err)}
+.sec{margin:16px 4px 8px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;font:inherit;color:var(--ink);background:var(--card);border-radius:18px;padding:16px 6px 14px;cursor:pointer;box-shadow:var(--sh)}
+.tile b{font-size:15px}.tile small{color:var(--mut);font-size:11.5px}
+.ti{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:16px;font-size:24px}
+.ti.tTD,.cic.tTD{background:color-mix(in srgb,#3355e0 16%,var(--card))}.ti.tLTC,.cic.tLTC{background:color-mix(in srgb,#ff8a3d 20%,var(--card))}.ti.tPD,.cic.tPD{background:color-mix(in srgb,#8a63d2 20%,var(--card))}.ti.tAll{background:color-mix(in srgb,#2aa198 20%,var(--card))}
+.ctile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;font:inherit;color:var(--ink);background:var(--card);border-radius:18px;padding:14px 16px;cursor:pointer;box-shadow:var(--sh)}
+.ctile>div{flex:1}.ctile b{font-size:16px}.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stats span{font-size:12px;color:var(--mut);background:var(--fill);padding:3px 8px;border-radius:8px}
+.cic{display:inline-grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;font-size:18px;margin-right:2px}
+.claim{gap:10px}.claim>div:not(.r){flex:1;min-width:0}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.fchips button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;padding:8px 14px;border-radius:20px;cursor:pointer}.fchips button.on{background:var(--pri);border-color:var(--pri);color:#fff}.fchips small{opacity:.7;margin-left:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:8px;border:0;font:inherit;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#ff8a3d,#ff5f6d);padding:13px 18px 13px 15px;border-radius:28px;box-shadow:0 10px 24px rgba(255,95,109,.4);cursor:pointer}
+main{padding-bottom:90px}
+.askhead{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#ff8a3d,#ff5f6d);color:#fff;border-radius:18px;padding:14px;margin:0 0 12px}.askhead span{font-size:28px}.askhead b{display:block;font-size:15.5px}.askhead small{opacity:.9;font-size:12.5px}
 /* places */
 .pf{position:relative}.geo{font-style:normal;font-size:11px}
 .sugg{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--card);border-radius:14px;box-shadow:0 12px 30px rgba(10,15,40,.18);border:1px solid var(--line);overflow:hidden;margin-top:4px}
@@ -1499,7 +1526,7 @@ function enclosures(claim, profile, rates) {
 }
 
 // ---------------------------------------------------------------- PDF
-const APP_VER = 'v5.2';
+const APP_VER = 'v5.3';
 const CREDIT = 'ClaimManager ' + APP_VER + ' — designed by SM';
 function imgFmt(d) { return /^data:image\/png/.test(d) ? 'PNG' : 'JPEG'; }
 function buildPDF(jsPDFCtor, claim, profile, rates, opts) {
@@ -2634,8 +2661,8 @@ function render() {
   const keepY = window.scrollY;
   if (UI.view === 'lock') { a.innerHTML = lockView(); return; }
   const sideEl = document.querySelector('aside.side'); const sideY = sideEl ? sideEl.scrollTop : 0;
-  const body = '<main>' + ({ home: homeView, officers: officersView, profile: profileView, settings: settingsView, claim: claimView, rules: rulesView }[UI.view])() + '</main>';
-  a.innerHTML = header() + (DESK ? '<div class="dwrap"><aside class="side">' + sideView() + '</aside>' + body + '</div>' : body) + dpView() + pagesView() + bakView() + aiView() + noticeView() + (UI.toast ? '<div class="toast" data-act="toastX">' + esc(UI.toast) + '</div>' : '') + (storageOK ? '' : '<div class="banner err">Phone storage is blocked in this browser view — data is only in memory. Export a backup before closing.</div>');
+  const body = '<main>' + ({ home: homeView, claims: claimsView, officers: officersView, profile: profileView, settings: settingsView, claim: claimView, rules: rulesView }[UI.view])() + '</main>';
+  a.innerHTML = header() + (DESK ? '<div class="dwrap"><aside class="side">' + sideView() + '</aside>' + body + '</div>' : body) + (!DESK && (UI.view === 'home' || UI.view === 'claims') ? '<button class="fab" data-act="go" data-v="rules"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/></svg>Ask me</button>' : '') + dpView() + pagesView() + bakView() + aiView() + noticeView() + (UI.toast ? '<div class="toast" data-act="toastX">' + esc(UI.toast) + '</div>' : '') + (storageOK ? '' : '<div class="banner err">Phone storage is blocked in this browser view — data is only in memory. Export a backup before closing.</div>');
   if (UI.view === UI._lastView && UI.tab === UI._lastTab) window.scrollTo(0, keepY); else window.scrollTo(0, 0);
   if (DESK) { const se = document.querySelector('aside.side'); if (se) se.scrollTop = sideY; }
   UI._lastView = UI.view; UI._lastTab = UI.tab;
@@ -2648,8 +2675,8 @@ function appLogo(sz) {
 }
 // ------------------------------------------------------------ desktop sidebar
 function sideView() {
-  const nav = [['home', 'Claims', '🗂️'], ['profile', S.settings.multi ? 'Officer profile' : 'My profile', '👤'], ['rules', 'Ask the rules', '📖'], ['settings', 'Settings & backup', '⚙️']];
-  let h = '<nav class="snav">' + nav.map(([v, l, ic]) => '<button class="' + (UI.view === v || (v === 'home' && UI.view === 'claim') ? 'on' : '') + '" data-act="go" data-v="' + v + '"><span>' + ic + '</span>' + l + '</button>').join('') + '</nav>';
+  const nav = [['home', 'Home', '🏠'], ['claims', 'Claims', '🗂️'], ['profile', S.settings.multi ? 'Officer profile' : 'My profile', '👤'], ['rules', 'Ask me', '💬'], ['settings', 'Settings & backup', '⚙️']];
+  let h = '<nav class="snav">' + nav.map(([v, l, ic]) => '<button class="' + (UI.view === v || (v === 'claims' && UI.view === 'claim') ? 'on' : '') + '" data-act="go" data-v="' + v + '"><span>' + ic + '</span>' + l + '</button>').join('') + '</nav>';
   if (S.settings.multi) {
     const q = (UI.oq || '').toLowerCase();
     const list = S.officers.filter(o => !q || (CM.fullId(o) + ' ' + o.cdaAc).toLowerCase().includes(q)).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -2675,7 +2702,7 @@ function hl(text, q) {
   return h.replace(/\n/g, '<br>');
 }
 function rulesView() {
-  return '<div class="rules"><div class="rsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rq" type="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. training allowance during leave" value="' + esc(UI.rq || '') + '"></div><div id="rres">' + rulesResults() + '</div></div>';
+  return '<div class="rules"><div class="askhead"><span>💬</span><div><b>Ask me about pay, allowances and claims</b><small>I search the PCDA(O) rule books, checklists and circulars on this ' + (DESK ? 'PC' : 'phone') + ' — offline, nothing is sent.</small></div></div><div class="rsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rq" type="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. training allowance during leave" value="' + esc(UI.rq || '') + '"></div><div id="rres">' + rulesResults() + '</div></div>';
 }
 function rulesResults() {
   if (UI.kbErr) return '<div class="banner err">' + esc(UI.kbErr) + '</div>';
@@ -2706,9 +2733,12 @@ function aiView() {
     '<p class="small">The text is also copied — if the question box opens empty, paste it.</p></div>';
 }
 function header() {
-  const back = UI.view !== 'home' ? '<button class="ib" data-act="go" data-v="home" aria-label="Back">‹</button>' : appLogo(30);
-  const t = { home: 'ClaimManager', officers: 'Officers', profile: S.settings.multi ? 'Officer Profile' : 'My Profile', settings: 'Settings & Backup', rules: 'Ask the rules', claim: cur() ? claimName(cur()) : '' }[UI.view];
-  return '<header>' + back + '<h1>' + esc(t) + '</h1><button class="ib" data-act="lock" aria-label="Lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></header>';
+  const lockI = '<button class="ib" data-act="lock" aria-label="Lock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>';
+  const gearI = '<button class="ib" data-act="go" data-v="settings" aria-label="Settings & backup"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';
+  if (UI.view === 'home') return '<header class="hh"><button class="avb" data-act="go" data-v="profile" aria-label="Profile">' + avatar(S.profile) + '</button><h1>Claim<span>Manager</span></h1>' + gearI + lockI + '</header>';
+  const backTo = UI.view === 'claim' ? 'claims' : 'home';
+  const t = { claims: S.settings.multi ? 'Claims of this officer' : 'My claims', officers: 'Officers', profile: S.settings.multi ? 'Officer Profile' : 'My Profile', settings: 'Settings & Backup', rules: 'Ask me', claim: cur() ? claimName(cur()) : '' }[UI.view];
+  return '<header><button class="ib back" data-act="go" data-v="' + backTo + '" aria-label="Back">‹</button><h1>' + esc(t) + '</h1>' + (UI.view === 'claims' ? gearI : '') + lockI + '</header>';
 }
 function claimName(c) {
   const s = CM.journeyStart(c);
@@ -2799,22 +2829,44 @@ function backupNag() {
   if (!S.claims.length || !changed || (days != null && days < 14)) return '';
   return '<div class="banner warn nag"><div><b>' + (lb ? 'Last backup ' + days + ' days ago' : 'No backup yet') + '</b><br>Your claims live only on this phone. Keep a backup file in your email or Drive.</div>' + btn('Back up now', 'exportBak', {}, 'sm primary') + '</div>';
 }
+function initials(p) { const w = String(p.name || '').trim().split(/\s+/).filter(Boolean); return w.length ? (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase() : ''; }
+function avatar(p, cls) { const i = initials(p); return '<span class="av ' + (cls || '') + '">' + (i ? esc(i) : '<svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>') + '</span>'; }
+function claimRow(c) {
+  let net = 0; try { net = CM.calc(c, S.profile, RT(c)).net; } catch (e) { }
+  const ic = { TD: '✈️', LTC: '🏖️', PD: '🚚' }[c.type] || '📄';
+  return '<div class="claim" data-act="open" data-id="' + c.id + '"><span class="cic t' + c.type + '">' + ic + '</span><div><b>' + esc(claimName(c)) + '</b><small>Updated ' + CM.fD(c.updated.slice(0, 10), true) + '</small></div><div class="r"><span class="amt">Rs ' + CM.money(net) + '</span><span class="chip ' + (c.status || 'Draft').toLowerCase().replace(/ /g, '-') + '">' + (c.status || 'Draft') + '</span>' + dueChip(c) + '</div></div>';
+}
+function todoRows() {
+  const p = S.profile; const rows = [];
+  if (!p.pno || !p.name || !p.cdaAc || !p.unit) rows.push(['👤', 'Complete your profile', 'It fills every claim', 'go', { v: 'profile' }, '']);
+  const lb = S.settings.lastBackup; const days = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
+  if (S.claims.length && S.claims.some(c => !lb || c.updated > lb) && (days == null || days >= 14)) rows.push(['☁️', lb ? 'Last backup ' + days + ' days ago' : 'No backup yet', 'Claims live only on this ' + (DESK ? 'PC' : 'phone'), 'exportBak', {}, '']);
+  if (!DESK && !installed() && isIOS()) rows.push(['⚠️', 'Not installed — iPhone may delete data', 'Back up, then Share → Add to Home Screen', 'exportBak', {}, 'hard']);
+  return rows.map(r => '<button class="todo ' + r[5] + '" data-act="' + r[3] + '"' + Object.entries(r[4]).map(([k, v]) => ' data-' + k + '="' + v + '"').join('') + '><span>' + r[0] + '</span><div><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></div><i>›</i></button>').join('');
+}
 function homeView() {
-  const p = S.profile;
-  const incomplete = !p.pno || !p.name || !p.cdaAc || !p.unit;
-  const list = myClaims().sort((a, b) => b.updated.localeCompare(a.updated)).map(c => {
-    let net = 0; try { net = CM.calc(c, S.profile, RT(c)).net; } catch (e) { }
-    return '<div class="claim" data-act="open" data-id="' + c.id + '"><div><b>' + esc(claimName(c)) + '</b><small>Updated ' + CM.fD(c.updated.slice(0, 10), true) + '</small></div><div class="r"><span class="amt">Rs ' + CM.money(net) + '</span><span class="chip ' + (c.status || 'Draft').toLowerCase().replace(/ /g, '-') + '">' + (c.status || 'Draft') + '</span>' + dueChip(c) + '</div></div>';
-  }).join('') || '<p class="empty">No claims yet.</p>';
+  const p = S.profile; const mine = myClaims();
+  const al = CM.trackerAlerts(S.settings.multi ? S.claims : mine, new Date()); const urgent = al.filter(x => x.level !== 'i').length;
+  const cnt = st => mine.filter(c => st.includes(c.status || 'Draft')).length;
   const ob = S.settings.multi && !DESK ? '<div class="obar" data-act="go" data-v="officers"><div><small>Officer</small><b>' + esc(CM.fullId(p) || '(new officer)') + '</b></div><span class="btn sm">Change ›</span></div>' : '';
-  return ob + (incomplete ? '<div class="banner warn">Complete your profile first — it fills every claim. ' + btn('Open profile', 'go', { v: 'profile' }, 'sm') + '</div>' : '') +
-    backupNag() + installNag() + attnCard() + '<div class="hero"><small>' + (S.settings.multi ? 'New claim for this officer' : 'Hello' + (p.rank ? ', ' + esc(p.rank) : '')) + '</small><b>' + esc(S.settings.multi ? (CM.fullId(p) || 'Select officer') : 'What are you claiming today?') + '</b><div class="grid2">' + btn('✈️ TD', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC', 'newClaim', { t: 'LTC' }) + btn('🚚 Posting', 'newClaim', { t: 'PD' }) + '</div></div>' +
-    card(S.settings.multi ? 'Claims of this officer' : 'My claims', list) +
-    (DESK ? '' : '<button class="rulesbtn" data-act="go" data-v="rules"><span>📖</span><div><b>Ask the rules</b><small>Search PCDA(O) handbooks & circulars — works offline</small></div><i>›</i></button>') +
-    (DESK ? '' : '<div class="grid2">' + btn('👤 Profile', 'go', { v: 'profile' }) + btn('⚙️ Settings & backup', 'go', { v: 'settings' }) + '</div>') +
+  const hour = new Date().getHours(); const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return ob + '<button class="hello" data-act="go" data-v="profile">' + avatar(p, 'big') + '<div><small>' + (S.settings.multi ? 'Working on claims of' : greet) + '</small><b>' + esc((S.settings.multi ? CM.fullId(p) : [p.rank, p.name].filter(Boolean).join(' ')) || 'Set up your profile') + '</b><span>' + esc([p.unit, p.payLevel ? 'Level ' + p.payLevel : ''].filter(Boolean).join(' · ') || 'Tap to add your details') + '</span></div><i>›</i></button>' +
+    todoRows() +
+    (al.length ? '<button class="alertrow' + (urgent ? ' u' : '') + '" data-act="go" data-v="claims"><span class="cnt">' + al.length + '</span><div><b>' + (al.length === 1 ? '1 item needs' : al.length + ' items need') + ' attention</b><small>' + esc(al[0].msg.slice(0, 70)) + (al[0].msg.length > 70 ? '…' : '') + '</small></div><i>›</i></button>' : '') +
+    '<h4 class="sec">New claim</h4><div class="tiles">' +
+      [['TD', '✈️', 'TD', 'Temporary duty'], ['LTC', '🏖️', 'LTC', 'Leave travel'], ['PD', '🚚', 'Posting', 'Permanent duty']].map(([t, ic, l, s2]) => '<button class="tile" data-act="newClaim" data-t="' + t + '"><span class="ti t' + t + '">' + ic + '</span><b>' + l + '</b><small>' + s2 + '</small></button>').join('') + '</div>' +
+    '<h4 class="sec">' + (S.settings.multi ? 'Claims of this officer' : 'My claims') + '</h4>' +
+    '<button class="ctile" data-act="go" data-v="claims"><span class="ti tAll">🗂️</span><div><b>' + mine.length + ' claim' + (mine.length === 1 ? '' : 's') + '</b><div class="stats"><span>' + cnt(['Draft', 'Generated', 'Returned']) + ' to send</span><span>' + cnt(['Sent', 'Objection']) + ' with PCDA(O)</span><span>' + cnt(['Passed', 'Part passed']) + ' passed</span></div></div><i>›</i></button>' +
     '<p class="foot">Data stays on this device, encrypted. Nothing is sent anywhere.</p><p class="credit">ClaimManager ' + CM.APP_VER + ' · designed by SM</p>';
 }
-
+function claimsView() {
+  const f = UI.cf || 'all'; const groups = { all: null, open: ['Draft', 'Generated', 'Returned'], sent: ['Sent', 'Objection'], passed: ['Passed', 'Part passed'] };
+  const mine = myClaims().sort((a, b) => b.updated.localeCompare(a.updated));
+  const list = mine.filter(c => !groups[f] || groups[f].includes(c.status || 'Draft'));
+  return attnCard() + '<div class="fchips">' + [['all', 'All'], ['open', 'To send'], ['sent', 'With PCDA(O)'], ['passed', 'Passed']].map(([k, l]) => '<button class="' + (f === k ? 'on' : '') + '" data-act="cf" data-k="' + k + '">' + l + ' <small>' + (groups[k] ? mine.filter(c => groups[k].includes(c.status || 'Draft')).length : mine.length) + '</small></button>').join('') + '</div>' +
+    '<section class="card">' + (list.map(claimRow).join('') || '<p class="empty">' + (mine.length ? 'No claims in this group.' : 'No claims yet — start one below.') + '</p>') + '</section>' +
+    '<h4 class="sec">New claim</h4><div class="grid3">' + btn('✈️ TD', 'newClaim', { t: 'TD' }) + btn('🏖️ LTC', 'newClaim', { t: 'LTC' }) + btn('🚚 Posting', 'newClaim', { t: 'PD' }) + '</div>';
+}
 // ---- officers (clerk mode)
 function officersView() {
   const q = (UI.oq || '').toLowerCase();
@@ -3454,7 +3506,7 @@ document.addEventListener('click', async e => {
     case 'rsToggle': UI.rsOpen = UI.rsOpen === +d.i ? null : +d.i; break;
     case 'rsAdd': { const sets = S.settings.rateSets; const last = JSON.parse(JSON.stringify(sets[sets.length - 1])); last.from = CM.dayKey(new Date()); last.label = 'New rates'; sets.push(last); UI.rsOpen = sets.length - 1; save(); break; }
     case 'rsDel': if (confirm('Delete this rate period? Claims in it will use the previous period.')) { S.settings.rateSets.splice(+d.i, 1); UI.rsOpen = null; save(); } break;
-    case 'pickOff': setActive(d.id); UI.view = 'home'; save(); break;
+    case 'pickOff': setActive(d.id); UI.view = DESK ? 'claims' : 'home'; save(); break;
     case 'addOff': { const o = Object.assign(CM.newProfile(), { id: CM.uid() }); const ud = S.settings.unitDefaults || {}; UNIT_KEYS.forEach(k => { if (ud[k]) o[k] = ud[k]; }); S.officers.push(o); setActive(o.id); UI.view = 'profile'; UI.profTab = 0; save(); break; }
     case 'delOff': if (S.officers.length > 1 && confirm('Delete this officer and all their claims?')) { const id = S.activeId; S.claims.filter(c => c.officerId === id).forEach(c => dropFiles(claimFileIds(c))); S.officers = S.officers.filter(o => o.id !== id); S.claims = S.claims.filter(c => c.officerId !== id); setActive(S.officers[0].id); UI.view = 'officers'; save(); } break;
     case 'impXls': { const f = document.getElementById('xlsFile'); if (f) f.click(); return; }
@@ -3481,13 +3533,14 @@ document.addEventListener('click', async e => {
     case 'dpClear': setP(rootObj(UI.dp.r), UI.dp.b, ''); UI.dp = null; touch(); break;
     case 'dpDone': dpCommit(); break;
     case 'dupClaim': { const n = JSON.parse(JSON.stringify(c)); n.id = CM.uid(); n.status = 'Draft'; n.created = n.updated = new Date().toISOString(); n.docs = {}; n.fmeta = {}; n.legs.forEach(l => { l.depDT = l.arrDT = l.bookedOn = ''; l.pnr = l.ticketNo = ''; }); (n.stays || []).forEach(s => { s.checkIn = s.checkOut = s.billNo = s.billDate = ''; }); S.claims.push(n); UI.claimId = n.id; UI.tab = 0; save(); alert('Duplicated — dates, PNRs and bill numbers cleared.'); break; }
-    case 'delClaim': if (confirm('Delete this claim permanently?')) { dropFiles(claimFileIds(c)); S.claims = S.claims.filter(x => x.id !== c.id); UI.view = 'home'; save(); } break;
+    case 'delClaim': if (confirm('Delete this claim permanently?')) { dropFiles(claimFileIds(c)); S.claims = S.claims.filter(x => x.id !== c.id); UI.view = 'claims'; save(); } break;
     case 'restoreStart': { const f = document.getElementById('restoreFile'); if (f) f.click(); return; }
     case 'exportBak': UI.toast = 'Preparing backup…'; render(); await makeBackup(); UI.toast = null; if (DESK) { const an = document.createElement('a'); an.href = UI.bak.url; an.download = UI.bak.name; document.body.appendChild(an); an.click(); an.remove(); S.settings.lastBackup = new Date().toISOString(); save(); UI.bak.done = 'Saved to your Downloads folder.'; } break;
     case 'bakShare': { const B = UI.bak; navigator.share({ files: [new File([B.blob], B.name, { type: 'application/json' })], title: B.name }).then(() => { if (B.kind === 'full') { S.settings.lastBackup = new Date().toISOString(); save(); } B.done = 'File saved / shared.'; render(); }).catch(() => { }); return; }
     case 'bakDl': { const B = UI.bak; if (B.kind === 'full') { S.settings.lastBackup = new Date().toISOString(); save(); } B.done = 'Downloaded — on iPhone it is in Files → Downloads.'; setTimeout(render, 50); return; }
     case 'bakClose': UI.bak = null; break;
     case 'rQ': UI.rq = d.q; UI.rOpen = {}; break;
+    case 'cf': UI.cf = d.k; break;
     case 'rOpen': { UI.rOpen = UI.rOpen || {}; UI.rOpen[d.id] = !UI.rOpen[d.id]; const el = document.getElementById('rres'); if (el) el.innerHTML = rulesResults(); return; }
     case 'rCopy': { const c = (UI.rRes || []).find(x => String(x.i) === d.id); if (c) { try { await navigator.clipboard.writeText(c.x + '\n— ' + CMKB.ref(c)); UI.toast = 'Copied with reference.'; } catch (err) { UI.toast = 'Copy not allowed here — select the text instead.'; } } break; }
     case 'rAsk': UI.ask = d.id; break;
