@@ -1,4 +1,4 @@
-const C='claimmanager-v5-5';const F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const C='claimmanager-v5-6';const F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 function page(q){const net=fetch(q?'index.html'+q:'index.html',{cache:q?'reload':'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put('index.html',cp));}return r;});
