@@ -1,1 +1,1 @@
-{"v": "v5.13", "date": "2026-12-12", "notes": ["Face ID setup fixed for iPhone: it now asks for Face ID twice (create, then confirm) instead of giving up early", "Clearer message if a phone can't support it"]}
+{"v": "v5.14", "date": "2026-12-12", "notes": ["Face ID: if the phone can't give the hardware key, you can use Face ID in standard mode instead", "Technical details shown to help fix Face ID problems"]}
