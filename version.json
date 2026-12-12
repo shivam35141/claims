@@ -1,1 +1,1 @@
-{"v": "v5.12", "date": "2026-12-12", "notes": ["Unlock with Face ID / Touch ID / fingerprint — turn it on in Settings → Security", "Your PIN stays as the backup way in"]}
+{"v": "v5.13", "date": "2026-12-12", "notes": ["Face ID setup fixed for iPhone: it now asks for Face ID twice (create, then confirm) instead of giving up early", "Clearer message if a phone can't support it"]}
